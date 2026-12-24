@@ -1,0 +1,824 @@
+const branches = ["Head Office", "Maharajgunj Branch", "Lakeside Branch"],
+  [H, M, L] = branches,
+  names = [
+    "Ram Bahadur Thapa",
+    "Dil Bahadur Gurung",
+    "Suman Shrestha",
+    "Krishna Tamang",
+    "Anita Shah",
+    "Nisha Rai",
+  ],
+  users = names.map((name, i) => ({
+    name,
+    role: i === 4 ? "Admin" : i === 5 ? "Procurement Officer" : "Driver",
+    branch: [M, L][i] || H,
+    email: i === 4 ? "admin@kumari.example" : "pilot" + i + "@kumari.example",
+  }));
+const opts = (s) => s.split("|"),
+  purposes = opts(
+    "Site visit|Cash transfer|Gold or valuables transfer|Staff pickup|Office supplies|Document delivery|Other",
+  ),
+  issues = opts(
+    "Flat or damaged tire|Brakes|Engine|Electrical|Mirror or glass|Body damage|Air conditioning|Warning light|Other",
+  ),
+  violations = opts(
+    "Speeding|Illegal parking|Red light or signal|No seat belt|Wrong lane or overtaking|Missing documents|Other",
+  ),
+  fuels = opts("Diesel|Petrol|Electric|Hybrid"),
+  types = opts(
+    "Fuel station|Garage or workshop|Spare parts|Tire shop|Office supplies|Other",
+  ),
+  yes = ["Yes", "No"],
+  active = ["Active", "Inactive"],
+  plates = opts(
+    "BA 21 CHA 4582|GA 3 CHA 7124|BA 18 CHA 3351|BA 22 CHA 8142|BA 19 CHA 6035",
+  ),
+  firms = opts(
+    "Hilltop Fuel|Lakeview Oil|Summit Garage|Valley Motors|Peak Tires|Himal Parts|Lotus Stationery",
+  );
+const schema = {
+  Vehicles: {
+    plate: "text",
+    model: "text",
+    year: "#",
+    type: opts("Car|SUV|Van|Pickup|Motorcycle|Minibus"),
+    fuel: fuels,
+    branch: branches,
+    assignedDriver: "?Drivers",
+    odometer: "#",
+    status: ["Idle", "In Maintenance"],
+    serviceDate: "date",
+    serviceKm: "#",
+    insuranceExpiry: "date",
+    registrationExpiry: "date",
+  },
+  Drivers: {
+    name: "text",
+    phone: "tel",
+    branch: branches,
+    defaultVehicle: "Vehicles",
+    license: "text",
+    licenseExpiry: "date",
+    employment: opts("Active|On Leave|Suspended"),
+    authorized: yes,
+  },
+  Maintenance: {
+    vehicle: "Vehicles",
+    date: "date",
+    type: opts("Routine service|Repair|Tire change|Battery|Inspection|Other"),
+    odometer: "#",
+    description: "text",
+    cost: "#",
+    supplier: "Suppliers",
+    issue: "?Issues",
+    downtimeDays: "#",
+    nextDate: "date",
+    nextKm: "#",
+  },
+  Issues: {
+    status: opts("Open|In Progress|Resolved"),
+    urgency: opts("Low|Medium|High|Critical"),
+  },
+  Tickets: {
+    status: opts("Unpaid|Paid|Disputed"),
+    paymentDate: "?date",
+    notes: "?text",
+  },
+  Suppliers: {
+    name: "text",
+    type: types,
+    contact: "text",
+    phone: "tel",
+    email: "email",
+    location: "text",
+    taxNumber: "text",
+    approved: yes,
+    status: active,
+    notes: "?text",
+  },
+  Requests: {
+    branch: branches,
+    vehicle: "?Vehicles",
+    category: opts(
+      "Spare parts|Repair or service|Tires|Battery|Bulk fuel|Office supplies|Other",
+    ),
+    item: "text",
+    quantity: "+",
+    estimate: "+",
+    preferredSupplier: "?Suppliers",
+    urgency: ["Normal", "Urgent"],
+    reason: "text",
+    attachment: "?file",
+    issue: "?Issues",
+  },
+  Orders: {
+    request: "?Requests",
+    supplier: "Suppliers",
+    vehicle: "?Vehicles",
+    branch: branches,
+    item: "text",
+    quantity: "+",
+    unitPrice: "+",
+    expectedDate: "date",
+  },
+  Movements: {
+    type: opts("Cash|Gold|Valuables|Documents"),
+    reference: "text",
+    valueBand: opts("Low|Medium|High"),
+    from: branches,
+    to: branches,
+    plannedDeparture: "datetime-local",
+    plannedArrival: "datetime-local",
+    escorts: "text",
+  },
+  Settings: {
+    threshold: "#",
+    warningDays: "#",
+    overdueMinutes: "#",
+    ticketDays: "#",
+  },
+  Approvers: {
+    scope: ["All", ...branches],
+    email: "email",
+    role: opts("Admin|Branch Manager|Logistics Department"),
+    applies: opts("Both|Purchase Requests|Secure Movements"),
+    active: yes,
+  },
+  Fuel: {
+    odometer: "#",
+    liters: "+",
+    pricePerLiter: "+",
+    supplier: "Stations",
+    fullTank: yes,
+    receipt: "photo",
+  },
+  Problem: { type: issues, photo: "photo", safe: yes, description: "?text" },
+  Ticket: {
+    date: "date",
+    type: violations,
+    fine: "+",
+    photo: "photo",
+    location: "text",
+  },
+  Start: { purpose: purposes, to: "text" },
+  Secure: {
+    movement: "Approved",
+    seal: "text",
+    escortPresent: "check",
+    routeApproved: "check",
+    phoneCharged: "check",
+  },
+  End: { endOdometer: "#", photo: "photo" },
+  Incident: { incidentNotes: "text" },
+  Confirm: { receivedBy: "?text", confirmationPhoto: "?photo" },
+  Delivery: {
+    actualDate: "date",
+    receivedBy: "text",
+    invoiceNumber: "text",
+    invoicePhoto: "photo",
+  },
+  Decision: { comment: "?text" },
+};
+const day = 86400000,
+  iso = (n) => new Date(n).toISOString().slice(0, 19),
+  stamp = (d) => iso(Date.UTC(2026, 10, 2, 14) - d * day),
+  dt = (d) => stamp(d).slice(0, 10),
+  time = (s) => Date.parse(s + "Z"),
+  now = (db) => iso(Date.now() - db.epoch + time(stamp(0))),
+  today = (db) => now(db).slice(0, 10);
+function seed() {
+  let db = {
+    epoch: Date.now(),
+    Trips: [],
+    StatusLog: [],
+    Fuel: [],
+    Settings: [
+      { threshold: 2000, warningDays: 30, overdueMinutes: 30, ticketDays: 14 },
+    ],
+    Approvers: ["Admin", "Branch Manager", "Logistics Department"].map(
+      (role, i) => ({
+        scope: "All",
+        email: i ? "review" + i + "@kumari.example" : users[4].email,
+        role,
+        applies: "Both",
+        active: i ? "No" : "Yes",
+      }),
+    ),
+  };
+  const list = (n, f) => Array.from({ length: n }, (_, i) => f(i)),
+    driver = (i) => names[i % 5 === 4 ? 2 : i % 5],
+    branch = (i) => [M, L][i % 5] || H;
+  db.Vehicles = list(5, (i) => ({
+    plate: plates[i],
+    model: [
+      "Toyota Hilux",
+      "Mahindra Scorpio",
+      "Toyota Hiace",
+      "Suzuki Swift",
+      "Hyundai Creta",
+    ][i],
+    year: 2021 + i,
+    type: ["Pickup", "SUV", "Van", "Car", "SUV"][i],
+    fuel: fuels[+(i > 2)],
+    branch: branch(i),
+    locationType: i < 2 ? "Branch" : H,
+    assignedDriver: i < 2 ? names[i] : "",
+    odometer: 42100 - i * 4200,
+    status: i === 4 ? "In Maintenance" : "Idle",
+    lastChange: stamp(1),
+    serviceDate: dt(-12 - 12 * i),
+    serviceKm: 43000 - i * 4200,
+    insuranceExpiry: dt(i === 4 ? 3 : -120),
+    registrationExpiry: dt(-25 - i * 30),
+  }));
+  db.Drivers = list(4, (i) => ({
+    name: names[i],
+    phone: "980000100" + i,
+    branch: branch(i),
+    locationType: i < 2 ? "Branch" : H,
+    defaultVehicle: plates[i],
+    license: "SIM-024" + i,
+    licenseExpiry: dt(i === 3 ? -14 : -167),
+    employment: "Active",
+    authorized: i === 3 ? "No" : "Yes",
+    status: "Idle",
+  }));
+  db.Suppliers = firms.map((name, i) => ({
+    name,
+    type: types[[0, 0, 1, 1, 3, 2, 4][i]],
+    contact: "Pilot " + (i + 1),
+    phone: "981000100" + i,
+    email: "office" + i + "@example.com",
+    location: branch(i),
+    taxNumber: "SIM-99" + i,
+    approved: "Yes",
+    status: "Active",
+    notes: "",
+  }));
+  for (let i = 0; i < 20; i++) {
+    let j = i % 5,
+      v = db.Vehicles[j],
+      date = dt(7 - Math.floor(i / 3)),
+      start = date + "T0" + (7 + (i % 3)) + ":00:00",
+      end = iso(time(start) + (45 + i) * 60000),
+      distance = 35 + i * 2,
+      t = {
+        date,
+        vehicle: v.plate,
+        driver: driver(j),
+        branch: v.branch,
+        category: "Regular",
+        preTrip: true,
+        start,
+        end,
+        startOdometer: v.odometer,
+        endOdometer: v.odometer + distance,
+        distance,
+        minutes: 45 + i,
+        from:
+          db.Trips.filter((x) => x.vehicle === v.plate).at(-1)?.to || v.branch,
+        to: i < 10 ? H : v.branch,
+        purpose: purposes[i % 2 ? 0 : 3],
+        status: "Closed",
+      };
+    db.Trips.push(t);
+    v.odometer += distance;
+    v.lastChange = end;
+    if (i < 5 || i >= 15)
+      db.Fuel.push({
+        date: end,
+        vehicle: v.plate,
+        driver: t.driver,
+        odometer: v.odometer,
+        liters: 15 + j,
+        pricePerLiter: 200,
+        total: (15 + j) * 200,
+        supplier: firms[i % 2],
+        fuel: v.fuel,
+        fullTank: "Yes",
+      });
+  }
+  db.Issues = [4, 2, 3].map((j, i) => ({
+    date: stamp(i + 1),
+    vehicle: plates[j],
+    driver: driver(j),
+    type: issues[i + 1],
+    safe: i ? "Yes" : "No",
+    urgency: i ? "Medium" : "Critical",
+    status: ["Open", "In Progress", "Resolved"][i],
+    resolvedDate: i === 2 ? dt(1) : "",
+  }));
+  db.Maintenance = list(5, (i) => ({
+    date: dt(7),
+    vehicle: plates[i],
+    type: "Routine service",
+    description: "Oil and filter",
+    odometer: 42100 - i * 4200,
+    cost: 3000 + 500 * i,
+    supplier: firms[2 + (i % 2)],
+    downtimeDays: i % 3,
+    nextDate: db.Vehicles[i].serviceDate,
+    nextKm: db.Vehicles[i].serviceKm,
+  }));
+  db.Tickets = list(4, (i) => ({
+    date: dt([17, 5, 4, 2][i]),
+    time: "11:20",
+    vehicle: plates[i],
+    driver: driver(i),
+    type: violations[i],
+    location: branch(i),
+    fine: 500 * (i + 1),
+    status: ["Unpaid", "Paid", "Unpaid", "Disputed"][i],
+    paymentDate: i === 1 ? dt(3) : "",
+  }));
+  let decision = (approval = "Approved") => ({
+    approval,
+    requestedBy: names[5],
+    ...(approval === "Pending"
+      ? {}
+      : { approvedBy: names[4], approvalDate: stamp(5) }),
+  });
+  db.Requests = list(5, (i) => ({
+    date: stamp(6),
+    branch: branch(i),
+    vehicle: plates[i],
+    category: "Spare parts",
+    item: [
+      "Front tires",
+      "Brake pads",
+      "Starter battery",
+      "Air filters",
+      "Roof rack",
+    ][i],
+    quantity: 1,
+    estimate: 4500 + i * 500,
+    preferredSupplier: firms[i ? 5 : 4],
+    urgency: "Normal",
+    reason: "Fleet upkeep",
+    ...decision(i < 3 ? "Approved" : i === 3 ? "Pending" : "Rejected"),
+  }));
+  db.Orders = list(5, (i) => {
+    let r = db.Requests[i],
+      total = i < 3 ? r.estimate : 1200;
+    return {
+      date: dt(4),
+      request: i < 3 ? String(i + 1) : "",
+      supplier: i < 3 ? r.preferredSupplier : firms[6],
+      vehicle: r.vehicle,
+      branch: r.branch,
+      item: i < 3 ? r.item : i === 3 ? "Pens" : "Paper",
+      quantity: 1,
+      unitPrice: total,
+      total,
+      approvalRequired: i < 3,
+      status: i < 3 ? "Delivered" : "Ordered",
+      expectedDate: dt(i < 3 ? 2 : -3),
+      ...(i < 3
+        ? {
+            actualDate: dt(i === 1 ? 1 : 2),
+            receivedBy: names[5],
+            invoiceNumber: "INV-00" + i,
+            onTime: i !== 1,
+          }
+        : {}),
+    };
+  });
+  db.Movements = list(3, (i) => ({
+    date: stamp(6),
+    type: ["Cash", "Gold", "Documents"][i],
+    reference: "SM-10" + i,
+    valueBand: "Medium",
+    from: [M, L, H][i],
+    to: [H, H, M][i],
+    branch: branch(i),
+    plannedDeparture: dt(0) + "T" + [15, 10, 17][i] + ":00",
+    plannedArrival: dt(0) + "T" + [16, 12, 18][i] + ":00",
+    escorts: "Pilot escort " + i,
+    ...decision(i === 2 ? "Pending" : "Approved"),
+    status: i === 1 ? "In Transit" : "Scheduled",
+    incident: false,
+  }));
+  Object.assign(db.Movements[1], {
+    driver: names[1],
+    actualDeparture: dt(0) + "T10:00:00",
+    seal: "SE-12",
+    escortPresent: true,
+    routeApproved: true,
+    phoneCharged: true,
+  });
+  db.Trips.push({
+    date: dt(0),
+    start: db.Movements[1].actualDeparture,
+    vehicle: plates[1],
+    driver: names[1],
+    branch: L,
+    from: L,
+    to: H,
+    purpose: purposes[2],
+    category: "Secure",
+    movement: "SM-101",
+    preTrip: true,
+    startOdometer: db.Vehicles[1].odometer,
+    status: "Open",
+  });
+  db.Vehicles[1].status = db.Drivers[1].status = "Driving";
+  db.Vehicles[1].lastChange = db.Trips.at(-1).start;
+  db.Trips.forEach((t, i) => {
+    for (let k of ["start", "end"])
+      if (t[k])
+        db.StatusLog.push({
+          timestamp: t[k],
+          vehicle: t.vehicle,
+          driver: t.driver,
+          trip: i + 1,
+          oldStatus: k === "start" ? "Idle" : "Driving",
+          newStatus: k === "start" ? "Driving" : "Idle",
+        });
+  });
+  for (let a of Object.values(db))
+    if (Array.isArray(a)) a.forEach((x, i) => (x.id = i + 1));
+  return db;
+}
+function context(db, u) {
+  let d = db.Drivers.find((x) => x.name === u.name),
+    t = db.Trips.find((x) => x.driver === u.name && x.status === "Open"),
+    v = db.Vehicles.find((x) => x.plate === (t?.vehicle || d?.defaultVehicle)),
+    m = db.Movements.find(
+      (x) =>
+        x.driver === u.name &&
+        !x.receivedBy &&
+        !x.confirmationPhoto &&
+        x.actualDeparture,
+    );
+  return { d, v, t, m };
+}
+function state(db, m) {
+  return m.incident
+    ? "Incident"
+    : m.status !== "Delivered" &&
+        m.approval === "Approved" &&
+        time(m.plannedArrival) + db.Settings[0].overdueMinutes * 60000 <
+          time(now(db))
+      ? "Overdue"
+      : m.status;
+}
+function allowed(db, u, r, k) {
+  return db.Approvers.some(
+    (a) =>
+      a.active === "Yes" &&
+      a.email === u.email &&
+      a.role === u.role &&
+      ["All", r.branch].includes(a.scope) &&
+      [
+        "Both",
+        k === "Requests" ? "Purchase Requests" : "Secure Movements",
+      ].includes(a.applies),
+  );
+}
+function available(db, d, m) {
+  return (
+    d?.authorized === "Yes" &&
+    m.approval === "Approved" &&
+    m.from === d.branch &&
+    !m.actualDeparture &&
+    !m.incident
+  );
+}
+function view(db, u) {
+  if (u.role === "Admin") return db;
+  let s = { epoch: db.epoch, Settings: db.Settings };
+  if (u.role === "Procurement Officer")
+    return {
+      ...s,
+      Suppliers: db.Suppliers,
+      Requests: db.Requests,
+      Orders: db.Orders,
+      Vehicles: db.Vehicles.map(({ plate }) => ({ plate })),
+      Issues: db.Issues.map(({ id, type, vehicle }) => ({ id, type, vehicle })),
+    };
+  let { d, v } = context(db, u);
+  for (let k of ["Fuel", "Trips", "Tickets", "Issues", "Movements"])
+    s[k] = db[k].filter(
+      (x) => x.driver === u.name || (k === "Movements" && available(db, d, x)),
+    );
+  return {
+    ...s,
+    Drivers: [d],
+    Vehicles: [v],
+    Suppliers: db.Suppliers.filter(
+      (x) => x.type === types[0] && x.status === "Active",
+    ).map(({ name, type, status }) => ({ name, type, status })),
+  };
+}
+function save(db, u, { key: k, id, values = {}, action, target }) {
+  let { d, v, t, m } = context(db, u),
+    admin = u.role === "Admin",
+    p = u.role === "Procurement Officer",
+    date = now(db),
+    day0 = today(db),
+    row = db[k]?.find?.((x) => x.id === id),
+    limit = db.Settings[0].threshold;
+  function check(test, msg = "Access denied") {
+    if (!test) throw Error(msg);
+  }
+  check(Object.hasOwn(schema, k));
+  check(
+    d
+      ? [
+          "Start",
+          "End",
+          "Fuel",
+          "Problem",
+          "Ticket",
+          "Incident",
+          "Confirm",
+        ].includes(k)
+      : admin ||
+          (p && ["Suppliers", "Orders", "Delivery", "Requests"].includes(k)),
+  );
+  let secure =
+      k === "Start" && [purposes[1], purposes[2]].includes(values.purpose),
+    fields = { ...schema[k] },
+    r = {};
+  if (secure) {
+    delete fields.to;
+    Object.assign(fields, schema.Secure);
+  }
+  for (let [key, kind] of Object.entries(fields)) {
+    let x = String(values[key] ?? "").trim();
+    if (typeof kind === "string" && kind.startsWith("?")) {
+      kind = kind.slice(1);
+      if (!x) {
+        r[key] = "";
+        continue;
+      }
+    }
+    check(x, "Complete " + key);
+    if (Array.isArray(kind))
+      check(
+        kind.includes(x) ||
+          (key === "status" && row?.status === "Driving" && x === "Driving"),
+        "Invalid " + key,
+      );
+    if (kind === "#" || kind === "+") {
+      x = Number(x);
+      check(
+        Number.isFinite(x) && x >= 0 && (kind !== "+" || x > 0),
+        "Check " + key,
+      );
+    }
+    if (kind === "check") {
+      check(x === "on", "Complete the checklist");
+      x = true;
+    }
+    if (kind === "photo" || kind === "file")
+      check(
+        /^data:(image\/(jpeg|png|webp)|application\/pdf);base64,/.test(x),
+        "Upload an image or PDF",
+      );
+    if (kind === "date" || kind === "datetime-local")
+      check(Number.isFinite(time(x)), "Check date");
+    r[key] = x;
+  }
+  function add(key, obj) {
+    obj.id = db[key].length + 1;
+    db[key].push(obj);
+    return obj;
+  }
+  let base = { date, driver: u.name, vehicle: v?.plate };
+  function change(status, trip) {
+    add("StatusLog", {
+      timestamp: date,
+      driver: d.name,
+      vehicle: v.plate,
+      oldStatus: v.status,
+      newStatus: status,
+      trip,
+    });
+    d.status = v.status = status;
+    v.lastChange = date;
+  }
+  if (k === "Start") {
+    check(!t && d.status === "Idle", "Finish your open trip first");
+    check(!m, "Confirm the previous handover first");
+    check(d.employment === "Active", "Driver is not active");
+    check(d.licenseExpiry >= day0, "License expired");
+    check(v.insuranceExpiry >= day0, "Insurance expired");
+    check(v.registrationExpiry >= day0, "Registration expired");
+    check(v.status === "Idle", "Vehicle is " + v.status);
+    check(
+      !db.Issues.some(
+        (x) =>
+          x.vehicle === v.plate &&
+          x.urgency === "Critical" &&
+          x.status !== "Resolved",
+      ),
+      "Vehicle has an unresolved critical issue",
+    );
+    let from =
+      db.Trips.filter((x) => x.vehicle === v.plate).at(-1)?.to || d.branch;
+    if (secure) {
+      let a = db.Movements.find((x) => x.reference === r.movement);
+      check(
+        a && available(db, d, a),
+        "An authorized driver and approved movement are required",
+      );
+      check(
+        (a.type === "Cash" && r.purpose === purposes[1]) ||
+          (["Gold", "Valuables"].includes(a.type) && r.purpose === purposes[2]),
+        "Movement type must match the purpose",
+      );
+      Object.assign(a, {
+        ...r,
+        driver: d.name,
+        actualDeparture: date,
+        status: "In Transit",
+      });
+      from = a.from;
+      r = { purpose: r.purpose, to: a.to, movement: a.reference };
+    }
+    let trip = add("Trips", {
+      ...base,
+      ...r,
+      date: day0,
+      branch: d.branch,
+      from,
+      category: secure ? "Secure" : "Regular",
+      start: date,
+      startOdometer: v.odometer,
+      status: "Open",
+      preTrip: true,
+    });
+    change("Driving", trip.id);
+    return;
+  }
+  if (k === "End") {
+    check(t);
+    check(
+      r.endOdometer >= t.startOdometer,
+      "Reading cannot be lower than the start odometer",
+    );
+    Object.assign(t, r, {
+      status: "Closed",
+      end: date,
+      distance: r.endOdometer - t.startOdometer,
+      minutes: Math.round((time(date) - time(t.start)) / 60000),
+    });
+    v.odometer = r.endOdometer;
+    change("Idle", t.id);
+    if (m) m.actualArrival = date;
+    return;
+  }
+  if (k === "Confirm") {
+    check(m && !t, "End the trip before handover");
+    check(
+      r.receivedBy || r.confirmationPhoto,
+      "Receiver name or photo required",
+    );
+    Object.assign(m, r, {
+      handedOverBy: u.name,
+      status: "Delivered",
+      confirmedAt: date,
+    });
+    return;
+  }
+  if (k === "Incident") {
+    check(m);
+    Object.assign(m, r, { incident: true, status: "Incident" });
+    return;
+  }
+  if (k === "Problem")
+    return add("Issues", {
+      ...base,
+      ...r,
+      trip: t?.id,
+      status: "Open",
+      urgency: r.safe === "No" ? "Critical" : "Medium",
+    });
+  if (k === "Ticket")
+    return add("Tickets", {
+      ...base,
+      ...r,
+      time: date.slice(11, 16),
+      status: "Unpaid",
+    });
+  let money = (n) => Math.round(n * 100) / 100;
+  if (k === "Fuel") {
+    check(
+      db.Suppliers.some(
+        (a) =>
+          a.type === types[0] && a.name === r.supplier && a.status === "Active",
+      ),
+    );
+    return add(k, {
+      ...base,
+      ...r,
+      total: money(r.liters * r.pricePerLiter),
+      fuel: v.fuel,
+    });
+  }
+  if (k === "Decision") {
+    check(
+      admin &&
+        ["Requests", "Movements"].includes(target) &&
+        ["Approved", "Rejected"].includes(action),
+    );
+    let a = db[target].find((x) => x.id === id);
+    check(
+      a?.approval === "Pending" && allowed(db, u, a, target),
+      "No active approval authority for this item",
+    );
+    Object.assign(a, r, {
+      approval: action,
+      approvedBy: u.name,
+      approvalDate: date,
+    });
+    return;
+  }
+  if (k === "Delivery") {
+    let a = db.Orders.find((x) => x.id === id);
+    check(a?.status === "Ordered");
+    Object.assign(a, r, {
+      status: "Delivered",
+      onTime: r.actualDate <= a.expectedDate,
+    });
+    return;
+  }
+  if (["Requests", "Movements"].includes(k)) {
+    check(!id);
+    if (k === "Requests")
+      check(
+        r.estimate > limit,
+        "No request needed, record a purchase order directly",
+      );
+    else {
+      check(
+        r.from !== r.to && r.plannedArrival > r.plannedDeparture,
+        "Check branches and planned times",
+      );
+      check(
+        !db[k].some((x) => x.reference === r.reference),
+        "Reference already used",
+      );
+      Object.assign(r, {
+        branch: r.from,
+        status: "Scheduled",
+        incident: false,
+      });
+    }
+    Object.assign(r, { date, requestedBy: u.name, approval: "Pending" });
+  }
+  if (k === "Orders") {
+    check(!row || row.status === "Ordered", "Order already closed");
+    if (action === "Cancel") {
+      row.status = "Cancelled";
+      return;
+    }
+    let total = money(r.quantity * r.unitPrice),
+      a = db.Requests.find((x) => String(x.id) === r.request);
+    check(
+      (!r.request && total <= limit) ||
+        (a?.approval === "Approved" && a.branch === r.branch),
+      "Link an approved request for this branch",
+    );
+    Object.assign(r, {
+      date: row?.date || day0,
+      total,
+      approvalRequired: total > limit,
+      status: "Ordered",
+    });
+  }
+  if (k === "Vehicles" || k === "Drivers") {
+    let field = k === "Vehicles" ? "plate" : "name";
+    check(!row || row[field] === r[field], "Identifier is fixed");
+    check(
+      !db[k].some((x) => x !== row && x[field] === r[field]),
+      "Already exists",
+    );
+    r.locationType = r.branch === H ? H : "Branch";
+    if (k === "Vehicles") {
+      check(!row || r.odometer >= row.odometer, "Odometer cannot decrease");
+      check(
+        !row || row.status !== "Driving" || r.status === "Driving",
+        "End the trip first",
+      );
+      if (row?.status !== r.status) r.lastChange = date;
+    } else if (!row) r.status = "Idle";
+  }
+  if (k === "Issues") {
+    check(row);
+    r.resolvedDate = r.status === "Resolved" ? row.resolvedDate || day0 : "";
+  }
+  if (k === "Tickets") {
+    check(row);
+    r.paymentDate = r.status === "Paid" ? r.paymentDate || day0 : "";
+  }
+  if (k === "Maintenance") {
+    let a = db.Vehicles.find((x) => x.plate === r.vehicle);
+    Object.assign(a, { serviceDate: r.nextDate, serviceKm: r.nextKm });
+  }
+  if (k === "Settings") check(row);
+  if (row) Object.assign(row, r);
+  else add(k, r);
+}
+if (typeof module !== "undefined") module.exports = { users, seed, view, save };
