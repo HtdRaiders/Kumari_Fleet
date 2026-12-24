@@ -1,4 +1,14 @@
-const branches = ["Head Office", "Maharajgunj Branch", "Lakeside Branch"],
+const branches = [
+    "Head Office",
+    "Maharajgunj Branch",
+    "Lakeside Branch",
+    "Bhaktapur Branch",
+    "Biratnagar Branch",
+    "Butwal Branch",
+    "Bharatpur Branch",
+    "Patan Branch",
+    "Birtamod Branch",
+  ],
   [H, M, L] = branches,
   names = [
     "Ram Bahadur Thapa",
@@ -7,11 +17,17 @@ const branches = ["Head Office", "Maharajgunj Branch", "Lakeside Branch"],
     "Krishna Tamang",
     "Anita Shah",
     "Nisha Rai",
+    "Asha Maharjan",
+    "Kiran Karki",
+    "Puja Gurung",
+    "Ramesh Lama",
+    "Nabin Shakya",
+    "Sunita Limbu",
   ],
   users = names.map((name, i) => ({
     name,
     role: i === 4 ? "Admin" : i === 5 ? "Procurement Officer" : "Driver",
-    branch: [M, L][i] || H,
+    branch: i >= 6 ? branches[i - 3] : [M, L][i] || H,
     email: i === 4 ? "admin@kumari.example" : "pilot" + i + "@kumari.example",
   }));
 const opts = (s) => s.split("|"),
@@ -53,6 +69,7 @@ const schema = {
     registrationExpiry: "date",
   },
   Drivers: {
+    employeeId: "text",
     name: "text",
     phone: "tel",
     branch: branches,
@@ -166,7 +183,6 @@ const schema = {
     seal: "text",
     escortPresent: "check",
     routeApproved: "check",
-    phoneCharged: "check",
   },
   End: { endOdometer: "#", photo: "photo" },
   Incident: { incidentNotes: "text" },
@@ -185,7 +201,7 @@ const day = 86400000,
   nepalTime = () => Date.now() + 345 * 60000,
   stamp = (d) => iso(nepalTime() - d * day),
   dt = (d) => stamp(d).slice(0, 10),
-  time = (s) => Date.parse(s + "Z"),
+  time = (s) => Date.parse(s + (s?.length === 10 ? "T00:00:00Z" : "Z")),
   now = () => stamp(0),
   today = (db) => now(db).slice(0, 10);
 function seed() {
@@ -406,7 +422,6 @@ function seed() {
     seal: "SE-12",
     escortPresent: true,
     routeApproved: true,
-    phoneCharged: true,
   });
   db.Trips.push({
     date: db.Movements[1].actualDeparture.slice(0, 10),
@@ -439,8 +454,302 @@ function seed() {
   });
   for (let a of Object.values(db))
     if (Array.isArray(a)) a.forEach((x, i) => (x.id = i + 1));
+  return expandPilot(db);
+}
+function expandPilot(db) {
+  if (db.expandedPilot) return db;
+  const add = (key, record) => {
+    record.id = db[key].length + 1;
+    db[key].push(record);
+    return record;
+  };
+  function assignId(driver) {
+    if (driver.employeeId) return;
+    let n = 1000 + driver.id;
+    while (db.Drivers.some((d) => d.employeeId === "EMP-" + n)) n++;
+    driver.employeeId = "EMP-" + n;
+  }
+  db.Drivers.forEach(assignId);
+  for (const movement of db.Movements) delete movement.phoneCharged;
+  const extra = [
+    [
+      "BA 24 CHA 8101",
+      "Tata Nexon",
+      "SUV",
+      "Petrol",
+      "Valley Auto Care",
+      "Garage or workshop",
+      "Brake service",
+      6400,
+    ],
+    [
+      "KO 4 CHA 8102",
+      "Isuzu D-Max",
+      "Pickup",
+      "Diesel",
+      "Koshi Fuel Point",
+      "Fuel station",
+      "Bulk fuel",
+      15000,
+    ],
+    [
+      "LU 5 CHA 8103",
+      "Suzuki Dzire",
+      "Car",
+      "Petrol",
+      "Lumbini Wheels",
+      "Tire shop",
+      "Rear tires",
+      12400,
+    ],
+    [
+      "NA 6 CHA 8104",
+      "Toyota Innova",
+      "Van",
+      "Diesel",
+      "Narayani Parts",
+      "Spare parts",
+      "Alternator",
+      9200,
+    ],
+    [
+      "BA 25 CHA 8105",
+      "Honda City",
+      "Car",
+      "Petrol",
+      "Patan Paper House",
+      "Office supplies",
+      "Printer paper",
+      3600,
+    ],
+    [
+      "ME 3 CHA 8106",
+      "Mahindra Bolero",
+      "Pickup",
+      "Diesel",
+      "Eastern Motors",
+      "Garage or workshop",
+      "Routine service",
+      5200,
+    ],
+  ];
+  extra.forEach(
+    ([plate, model, type, fuel, supplier, kind, item, estimate], i) => {
+      const { name, branch } = users[i + 6];
+      if (
+        db.Drivers.some((d) => d.name === name) ||
+        db.Vehicles.some((v) => v.plate === plate)
+      )
+        return;
+      const d = add("Drivers", {
+        name,
+        branch,
+        phone: "980000210" + i,
+        locationType: "Branch",
+        defaultVehicle: plate,
+        license: "SIM-430" + i,
+        licenseExpiry: dt(-35 - i * 25),
+        employment: "Active",
+        authorized: i % 2 ? "No" : "Yes",
+        status: "Idle",
+      });
+      assignId(d);
+      const v = add("Vehicles", {
+        plate,
+        model,
+        type,
+        fuel,
+        year: 2020 + i,
+        branch,
+        locationType: "Branch",
+        assignedDriver: name,
+        odometer: 14300 + i * 2720,
+        status: "Idle",
+        serviceDate: dt(-14 - i * 9),
+        serviceKm: 15800 + i * 2720,
+        insuranceExpiry: dt(-19 - i * 22),
+        registrationExpiry: dt(-60 - i * 6),
+      });
+      if (!db.Suppliers.some((s) => s.name === supplier))
+        add("Suppliers", {
+          name: supplier,
+          type: kind,
+          contact: [
+            "Maya Rana",
+            "Ravi Das",
+            "Anil Thapa",
+            "Ritu Rai",
+            "Sita Joshi",
+            "Dev Limbu",
+          ][i],
+          phone: "981000230" + i,
+          email: "supplier" + i + "@example.com",
+          location: branch,
+          taxNumber: "SIM-410" + i,
+          approved: "Yes",
+          status: "Active",
+          notes: "",
+        });
+      for (let j = 0; j < 10; j++) {
+        const date = dt(10 - j),
+          start = date + "T" + (j % 2 ? "13" : "09") + ":00:00",
+          minutes = 55 + 3 * i + j * 2,
+          end = iso(time(start) + minutes * 60000),
+          distance = 29 + i * 4 + j * 2;
+        const site = branch.replace(" Branch", " Service Centre");
+        const trip = add("Trips", {
+          date,
+          vehicle: plate,
+          driver: name,
+          branch,
+          category: "Regular",
+          preTrip: true,
+          start,
+          end,
+          startOdometer: v.odometer,
+          endOdometer: v.odometer + distance,
+          distance,
+          minutes,
+          from: j % 2 ? site : branch,
+          to: j % 2 ? branch : site,
+          purpose: purposes[[0, 3, 4, 5][j % 4]],
+          status: "Closed",
+        });
+        v.odometer += distance;
+        v.lastChange = end;
+        for (const [timestamp, oldStatus, newStatus] of [
+          [start, "Idle", "Driving"],
+          [end, "Driving", "Idle"],
+        ])
+          add("StatusLog", {
+            timestamp,
+            driver: name,
+            vehicle: plate,
+            trip: trip.id,
+            oldStatus,
+            newStatus,
+          });
+        if ([0, 5, 9].includes(j)) {
+          const liters = 14 + i + (j === 5 ? 3 : 0);
+          add("Fuel", {
+            date: end,
+            vehicle: plate,
+            driver: name,
+            odometer: v.odometer,
+            liters,
+            pricePerLiter: 200,
+            total: liters * 200,
+            supplier: firms[i % 2],
+            fuel,
+            fullTank: "Yes",
+          });
+        }
+      }
+      add("Maintenance", {
+        vehicle: plate,
+        date: dt(6),
+        type: "Inspection",
+        odometer: v.odometer - (215 + 20 * i),
+        description: "Brake and fluid inspection",
+        cost: 1500 + i * 250,
+        supplier: firms[2 + (i % 2)],
+        downtimeDays: 0,
+        nextDate: v.serviceDate,
+        nextKm: v.serviceKm,
+      });
+      if (i % 2 === 0)
+        add("Tickets", {
+          date: dt(3 + i),
+          time: "11:10",
+          vehicle: plate,
+          driver: name,
+          location: branch,
+          type: violations[i],
+          fine: 500 + i * 250,
+          status: "Unpaid",
+        });
+      if (i % 2)
+        add("Issues", {
+          date: stamp(2),
+          vehicle: plate,
+          driver: name,
+          type: issues[i + 1],
+          safe: "Yes",
+          urgency: "Medium",
+          status: i === 1 ? "In Progress" : "Open",
+          resolvedDate: "",
+        });
+      const approval = i === 5 ? "Pending" : "Approved";
+      const req = add("Requests", {
+        date: stamp(7),
+        branch,
+        vehicle: plate,
+        category: [
+          "Repair or service",
+          "Bulk fuel",
+          "Tires",
+          "Spare parts",
+          "Office supplies",
+          "Repair or service",
+        ][i],
+        item,
+        quantity: 1,
+        estimate,
+        preferredSupplier: supplier,
+        urgency: i === 5 ? "Urgent" : "Normal",
+        reason: "Branch fleet operations",
+        requestedBy: names[5],
+        approval,
+        ...(i === 5 ? {} : { approvedBy: names[4], approvalDate: stamp(6) }),
+      });
+      if (i < 4)
+        add("Orders", {
+          date: dt(5),
+          request: String(req.id),
+          supplier,
+          vehicle: plate,
+          branch,
+          item,
+          quantity: 1,
+          unitPrice: estimate,
+          total: estimate,
+          approvalRequired: estimate > db.Settings[0].threshold,
+          status: i < 2 ? "Delivered" : "Ordered",
+          expectedDate: dt([3, 3, 1, -2][i]),
+          ...(i < 2
+            ? {
+                actualDate: dt(3 - i),
+                receivedBy: name,
+                invoiceNumber: "SIM-INV-4" + i,
+                onTime: i === 0,
+              }
+            : {}),
+        });
+      if (d.authorized === "Yes")
+        add("Movements", {
+          date: stamp(1),
+          branch,
+          from: branch,
+          to: H,
+          type: "Cash",
+          reference: "SM-BR-" + i,
+          valueBand: "Low",
+          plannedDeparture: stamp(-1 / 24).slice(0, 16),
+          plannedArrival: stamp(-3 / 24).slice(0, 16),
+          escorts: "Pilot escort " + (10 + i),
+          requestedBy: names[5],
+          approval: "Approved",
+          approvedBy: names[4],
+          approvalDate: stamp(0.5),
+          status: "Scheduled",
+          incident: false,
+        });
+    },
+  );
+  db.expandedPilot = true;
   return db;
 }
+
 function context(db, u) {
   let d = db.Drivers.find((x) => x.name === u.name),
     t = db.Trips.find((x) => x.driver === u.name && x.status === "Open"),
@@ -791,6 +1100,15 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
     });
   }
   if (k === "Vehicles" || k === "Drivers") {
+    if (k === "Drivers") {
+      r.employeeId = r.employeeId.toUpperCase();
+      check(
+        !db.Drivers.some(
+          (x) => x !== row && x.employeeId.toUpperCase() === r.employeeId,
+        ),
+        "Employee ID already in use",
+      );
+    }
     let field = k === "Vehicles" ? "plate" : "name";
     check(!row || row[field] === r[field], "Identifier is fixed");
     check(
@@ -823,4 +1141,5 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
   if (row) Object.assign(row, r);
   else add(k, r);
 }
-if (typeof module !== "undefined") module.exports = { users, seed, view, save };
+if (typeof module !== "undefined")
+  module.exports = { users, seed, view, save, expandPilot };

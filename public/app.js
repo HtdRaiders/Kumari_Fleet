@@ -29,6 +29,7 @@ let db,
   filter = "",
   timer;
 const labels = {
+  employeeId: "Employee ID",
   plate: "Plate number",
   model: "Make / model",
   safe: "Safe to drive?",
@@ -68,7 +69,7 @@ function toast(s) {
 }
 async function api(q = {}) {
   if (location.protocol === "file:") {
-    let all = JSON.parse(localStorage.pilot || "null") || seed();
+    let all = expandPilot(JSON.parse(localStorage.pilot || "null") || seed());
     if (q.logout) {
       sessionStorage.clear();
       return;
@@ -195,7 +196,7 @@ const heading = (k) => headings[k] || k,
 function go(k) {
   if (!u) return;
   page = k === "Home" && !driver() ? (admin() ? "Live" : "Orders") : k;
-  branch = filter = from = to = "";
+  branch = filter = from = to = supplierFilter = "";
   render();
   scrollTo(0, 0);
 }
@@ -214,7 +215,7 @@ const pill = (s) =>
   `<span class="pill ${["Incident", "Overdue", "Critical", "Rejected", "Expired", "Unpaid"].includes(s) ? "red" : ["Driving", "In Transit", "Ordered"].includes(s) ? "blue" : ["Idle", "Delivered", "Approved", "Paid", "Resolved", "Closed"].includes(s) ? "green" : "amber"}">${esc(s)}</span>`;
 function home() {
   let { d, v, t, m } = context(db, u);
-  return `<h2>Hello, ${esc(d.name.split(" ")[0])}</h2><p>${d.branch}</p><div class="vehicle"><div>${pill(d.status)}<h2>${esc(v.model)}</h2><b>${esc(v.plate)}</b><p>${fmt(v.odometer)} km · ${v.fuel}</p></div></div>
+  return `<h2>Hello, ${esc(d.name.split(" ")[0])}</h2><p>${d.branch} · Employee ID ${esc(d.employeeId)}</p><div class="vehicle"><div>${pill(d.status)}<h2>${esc(v.model)}</h2><b>${esc(v.plate)}</b><p>${fmt(v.odometer)} km · ${v.fuel}</p></div></div>
 ${t ? `<div class="card"><b>${esc(t.from)} → ${esc(t.to)}</b><p>${t.purpose} · Started ${t.start.slice(11, 16)} · ${fmt(t.startOdometer)} km</p></div>` : ""}
 ${m ? `<div class="card">${pill(state(db, m))} ${esc(m.reference)} <div class="row">${!t ? button("Confirm handover", "openForm('Confirm')", "check") : ""}${button("Incident", "openForm('Incident')", "siren", "soft")}</div></div>` : ""}
 <div class="actions">${[t ? "End" : "Start", "Fuel", "Problem", "Ticket"].map((k, i) => button([t ? "End trip" : "Start trip", "Add fuel", "Report a problem", "Add traffic ticket"][i], "openForm('" + k + "')", ["route", "fuel", "triangle-alert", "ticket"][i], i ? "action" : "action primary")).join("")}</div><h3>Recent trips</h3>${cards("Trips", db.Trips.slice(-3).reverse())}`;
@@ -229,7 +230,16 @@ function choose(arr, value) {
 }
 function refreshContent() {
   let k = page,
-    branchable = ["Live", "Alerts", "Dashboard", "Movements"].includes(k),
+    branchable = [
+      "Live",
+      "Alerts",
+      "Dashboard",
+      "Movements",
+      "Orders",
+      "Requests",
+      "Drivers",
+      "Vehicles",
+    ].includes(k),
     create =
       !driver() && schema[k] && !["Issues", "Tickets", "Settings"].includes(k);
   $("#body").innerHTML =
@@ -237,6 +247,15 @@ function refreshContent() {
       ? home()
       : `<div class="bar page-head"><div class="page-title"><span class="eyebrow">FLEET OPERATIONS</span><h2>${heading(k)}</h2><p>${pageDescriptions[k] || "Manage this area of the fleet workspace."}</p></div>${create ? button("New " + singular(k), "openForm('" + k + "')", "plus") : ""}</div>
 <div class="filters">${branchable ? `<select aria-label="Branch" onchange="branch=this.value;refreshContent()"><option value="">All branches</option>${choose(branches, branch)}</select>` : ""}
+${
+  k === "Orders"
+    ? `<select aria-label="Supplier" onchange="supplierFilter=this.value;refreshContent()"><option value="">All suppliers</option>${choose(
+        db.Suppliers.map((x) => x.name),
+        supplierFilter,
+      )}</select><select aria-label="Order status" onchange="filter=this.value;refreshContent()"><option value="">All statuses</option>${choose(["Ordered", "Overdue", "Delivered", "Cancelled"], filter)}</select>`
+    : ""
+}
+${k === "Requests" ? `<select aria-label="Approval" onchange="filter=this.value;refreshContent()"><option value="">All approvals</option>${choose(["Pending", "Approved", "Rejected"], filter)}</select>` : ""}
 ${k === "Dashboard" ? `<label>From<input type="date" value="${from || dt(7)}" onchange="from=this.value;refreshContent()"></label><label>To<input type="date" value="${to || today(db)}" onchange="to=this.value;refreshContent()"></label>` : ""}
 ${k === "Movements" ? `<select onchange="filter=this.value;refreshContent()"><option value="">Today & outstanding</option>${choose(["All dates", "Scheduled", "In Transit", "Delivered", "Overdue", "Incident"], filter)}</select>` : ""}</div>
 ${content(k)}`;
@@ -280,12 +299,150 @@ function chart(vehicles, trips, maintenance, fines) {
   const values = vehicles.map((v) =>
     records
       .filter((x) => x.vehicle === v.plate)
-      .reduce((n, x) => n + x[field], 0),
+      .reduce((n, x) => n + (Number(x[field]) || 0), 0),
   );
   const peak = Math.max(1, ...values);
   return `<section class="card graph"><div class="bar"><h3>By vehicle</h3><select aria-label="Chart metric" onchange="chartMetric=this.value;refreshContent()">${choose(["Distance", "Maintenance", "Fines"], chartMetric)}</select></div>${vehicles.map((v, i) => `<div class="measure"><span>${esc(v.model)}</span><div><b style="width:${(values[i] * 100) / peak}%"></b></div><strong>${field === "distance" ? fmt(values[i]) + " km" : cash(values[i])}</strong></div>`).join("")}</section>`;
 }
+let supplierFilter = "";
+const lateOrder = (x) => x.status === "Ordered" && x.expectedDate < today(db);
+function purchaseRows() {
+  return db.Orders.filter(match)
+    .filter((x) => !supplierFilter || x.supplier === supplierFilter)
+    .filter(
+      (x) =>
+        !filter || (filter === "Overdue" ? lateOrder(x) : x.status === filter),
+    )
+    .sort((a, b) => Number(lateOrder(b)) - Number(lateOrder(a)) || b.id - a.id);
+}
+function purchasing() {
+  const orders = purchaseRows(),
+    pending = orders.filter((x) => x.status === "Ordered");
+  const delivered = orders.filter((x) => x.status === "Delivered");
+  const amount = (rows) => cash(rows.reduce((total, x) => total + x.total, 0));
+  const rate = (rows) =>
+    rows.length
+      ? Math.round((rows.filter((x) => x.onTime).length * 100) / rows.length) +
+        "%"
+      : "—";
+  const scorecard = db.Suppliers.map((s) => {
+    const group = orders.filter(
+      (o) => o.supplier === s.name && o.status !== "Cancelled",
+    );
+    if (!group.length) return "";
+    const done = group.filter((o) => o.status === "Delivered");
+    return (
+      "<tr><td>" +
+      esc(s.name) +
+      "</td><td>" +
+      amount(group) +
+      "</td><td>" +
+      done.length +
+      "</td><td>" +
+      rate(done) +
+      "</td><td>" +
+      group.filter(lateOrder).length +
+      "</td></tr>"
+    );
+  }).join("");
+  return (
+    '<div class="stats procurement">' +
+    [
+      ["Outstanding value", amount(pending)],
+      ["Overdue orders", pending.filter(lateOrder).length],
+      ["Delivered value", amount(delivered)],
+      ["On time", rate(delivered)],
+    ]
+      .map(
+        ([a, b]) =>
+          '<div class="card"><small>' + a + "</small><h3>" + b + "</h3></div>",
+      )
+      .join("") +
+    "</div>" +
+    (scorecard
+      ? '<details class="card"><summary>Supplier performance</summary><div class="table"><table><tr><td>Supplier</td><td>Order value</td><td>Delivered</td><td>On time</td><td>Overdue</td></tr>' +
+        scorecard +
+        "</table></div><p>Based on the current filters. Cancelled orders are excluded.</p></details>"
+      : "") +
+    '<div class="bar"><h3>Orders (' +
+    orders.length +
+    ")</h3>" +
+    button("Export CSV", "exportOrders()", "download", "soft") +
+    "</div>" +
+    cards("Orders", orders)
+  );
+}
+function exportOrders() {
+  const data = purchaseRows();
+  if (!data.length) return toast("No orders to export");
+  const rows = [
+    [
+      "Order ID",
+      "Date",
+      "Branch",
+      "Supplier",
+      "Item",
+      "Quantity",
+      "Total NPR",
+      "Status",
+      "Expected",
+      "Actual",
+      "On time",
+      "Invoice",
+    ],
+    ...data.map((x) => [
+      x.id,
+      x.date,
+      x.branch,
+      x.supplier,
+      x.item,
+      x.quantity,
+      x.total,
+      lateOrder(x) ? "Overdue" : x.status,
+      x.expectedDate,
+      x.actualDate,
+      x.status === "Delivered" ? (x.onTime ? "Yes" : "No") : "",
+      x.invoiceNumber,
+    ]),
+  ];
+  const quote = (v) => {
+    let s = String(v ?? "");
+    if (/^\s*[=+@-]/.test(s)) s = "'" + s;
+    return '"' + s.replaceAll('"', '""') + '"';
+  };
+  const a = document.createElement("a");
+  a.download = "fleet-orders-" + today(db) + ".csv";
+  a.href = URL.createObjectURL(
+    new Blob(
+      ["\uFEFF" + rows.map((row) => row.map(quote).join(",")).join("\r\n")],
+      { type: "text/csv;charset=utf-8" },
+    ),
+  );
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+function orderFor(id) {
+  const request = db.Requests.find((x) => x.id === id);
+  openForm("Orders");
+  const f = $("form");
+  f.elements.request.value = String(id);
+  f.elements.request.onchange();
+  f.elements.supplier.value = request.preferredSupplier || "";
+  f.elements.unitPrice.value = (request.estimate / request.quantity).toFixed(2);
+  f.oninput();
+}
+
 function content(k) {
+  if (k === "Orders") return purchasing();
+  if (k === "Requests")
+    return cards(
+      k,
+      db.Requests.filter(match)
+        .filter((x) => !filter || x.approval === filter)
+        .reverse(),
+    );
+  if (["Vehicles", "Drivers"].includes(k))
+    return cards(k, db[k].filter(match).reverse());
   if (k === "Live")
     return (
       fleetSummary() +
@@ -347,11 +504,17 @@ function cards(k, rows) {
           status =
             k === "Movements"
               ? state(db, x)
-              : x.approval || x.status || x.newStatus;
+              : k === "Orders" && lateOrder(x)
+                ? "Overdue"
+                : x.approval || x.status || x.newStatus;
         return `<button class="card record" onclick="detail('${k}',${x.id})"><div>${esc(name)}<small>${esc(
           [
             x.date || x.timestamp || x.plannedDeparture,
             x.plate || (x.vehicle !== name && x.vehicle),
+            x.employeeId,
+            x.defaultVehicle,
+            x.supplier,
+            k === "Orders" && "Due " + x.expectedDate,
             x.branch,
             x.driver,
             x.distance != null && x.distance + " km",
@@ -390,6 +553,7 @@ function detail(k, id) {
         `<div class="pair">${title(a)}<b>${String(b).startsWith("data:image/") ? `<img src="${esc(b)}">` : String(b).startsWith("data:application/pdf") ? `<a href="${esc(b)}" download="attachment.pdf">Download PDF</a>` : esc(typeof b === "boolean" ? (b ? "Yes" : "No") : a === "status" && k === "Movements" ? state(db, x) : b).replace(/(\d)T(\d)/, "$1 $2")}</b></div>`,
     )
     .join("")}
+${k === "Requests" && x.approval === "Approved" && !db.Orders.some((o) => String(o.request) === String(id) && o.status !== "Cancelled") ? button("Create purchase order", "orderFor(" + id + ")", "package", "primary wide") : ""}
 ${edit ? button("Edit " + singular(k), "openForm('" + k + "'," + id + ")", "pencil", "wide") : ""}
 ${k === "Orders" && edit ? button("Record delivery", "openForm('Delivery'," + id + ")", "package-check", "primary wide") + button("Cancel order", "cancelOrder(" + id + ")", "", "soft wide") : ""}
 ${admin() && x.approval === "Pending" ? (allowed(db, u, x, k) ? `<label>Comment<textarea id="comment"></textarea></label><div class="row">${["Approved", "Rejected"].map((a, i) => button(i ? "Reject" : "Approve", `submitData({key:'Decision',id:${id},target:'${k}',action:'${a}',values:{comment:$('#comment').value}})`, "", i ? "soft" : "primary")).join("")}</div>` : "<p>No active approval authority.</p>") : ""}<strong class="error"></strong>`);
@@ -633,13 +797,16 @@ function metrics() {
     hi = to || today(db),
     begin = time(lo),
     end = Math.min(time(hi) + day, time(now(db)));
-  if (begin > end) return "<p>Choose a valid pilot date range.</p>";
+  if (!Number.isFinite(begin + end) || lo > hi || begin > end)
+    return "<p>Choose a valid pilot date range.</p>";
   let rows = (k) =>
       db[k].filter(
         (x) =>
-          match(x) && x.date.slice(0, 10) >= lo && x.date.slice(0, 10) <= hi,
+          match(x) &&
+          String(x.date || x.start || "").slice(0, 10) >= lo &&
+          String(x.date || x.start || "").slice(0, 10) <= hi,
       ),
-    sum = (a, k) => a.reduce((n, x) => n + (x[k] || 0), 0),
+    sum = (a, k) => a.reduce((n, x) => n + (Number(x[k]) || 0), 0),
     tr = rows("Trips"),
     fuel = rows("Fuel"),
     rep = rows("Maintenance"),
@@ -658,7 +825,7 @@ function metrics() {
     for (let x of fuel
       .filter(is)
       .sort((a, b) => a.date.localeCompare(b.date))) {
-      lit += x.liters;
+      lit += Number(x.liters) || 0;
       if (x.fullTank === "Yes") {
         if (last != null && x.odometer >= last) {
           dist += x.odometer - last;
@@ -671,7 +838,12 @@ function metrics() {
     totalKm += dist;
     l += used;
     let driving =
-        db.Trips.filter(is).reduce(
+        db.Trips.filter(
+          (x) =>
+            is(x) &&
+            Number.isFinite(time(x.start)) &&
+            (!x.end || Number.isFinite(time(x.end))),
+        ).reduce(
           (n, x) =>
             n +
             Math.max(
@@ -712,12 +884,24 @@ function metrics() {
       ["Cost per km", km ? cash(cost / km) : "—"],
       ["Distance", fmt(km) + " km"],
       ["Full-tank km/L", l ? fmt(totalKm / l) : "—"],
-      ["Open trips", tr.filter((x) => !x.end).length],
+      [
+        "Open trips",
+        db.Trips.filter((x) => match(x) && !x.end && time(x.start) < end)
+          .length,
+      ],
     ]
       .map(([a, b]) => '<div class="card">' + a + "<h3>" + b + "</h3></div>")
       .join("") +
     "</div>" +
-    chart(vehicles, tr, rep, fine) +
+    (!tr.length && !rep.length && !fine.length && !fuel.length
+      ? '<p class="notice">No activity in this period. Choose another date range or branch.</p>'
+      : "") +
+    chart(
+      vehicles,
+      tr.filter((x) => x.end),
+      rep,
+      fine,
+    ) +
     "<h3>Vehicle performance</h3>" +
     table(
       [
@@ -734,9 +918,10 @@ function metrics() {
     ) +
     "<p>Idle hours estimate excludes driving and recorded downtime. Fuel economy uses complete full-tank intervals.</p><h3>Driver fines</h3>" +
     table(
-      ["Driver", "Total"],
+      ["Driver", "Employee ID", "Total"],
       db.Drivers.filter(match).map((x) => [
         x.name,
+        x.employeeId,
         cash(
           sum(
             fine.filter((y) => y.driver === x.name),
@@ -780,7 +965,14 @@ setInterval(async () => {
       if (
         u &&
         !modal.open &&
-        ["Live", "Alerts", "Movements", "Approvals", "Home"].includes(page)
+        [
+          "Live",
+          "Alerts",
+          "Movements",
+          "Approvals",
+          "Home",
+          "Dashboard",
+        ].includes(page)
       )
         refreshContent();
     } catch {

@@ -1,11 +1,12 @@
 const http = require("node:http"),
   fs = require("node:fs"),
   { randomUUID } = require("node:crypto"),
-  { users, seed, view, save } = require("./public/model");
+  { users, seed, view, save, expandPilot } = require("./public/model");
 let db = fs.existsSync("pilot.json")
     ? JSON.parse(fs.readFileSync("pilot.json"))
     : seed(),
   sessions = new Map();
+expandPilot(db);
 http
   .createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store");

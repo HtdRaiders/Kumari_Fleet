@@ -1713,7 +1713,8 @@ header .menu:hover {
   }
 }
 
-input::placeholder, textarea::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: var(--muted);
   opacity: 1;
 }
@@ -1721,14 +1722,24 @@ select option {
   color: var(--ink);
   background: var(--white);
 }
-.role small, .record small, .live small, .count span {
+.role small,
+.record small,
+.live small,
+.count span {
   color: var(--muted);
   font-weight: 650;
 }
-.top-date time { white-space: nowrap; }
+.top-date time {
+  white-space: nowrap;
+}
 @media (max-width: 420px) {
-  header { gap: 6px; padding-inline: 9px; }
-  .user { min-width: 0; }
+  header {
+    gap: 6px;
+    padding-inline: 9px;
+  }
+  .user {
+    min-width: 0;
+  }
 }
 
 .nepal-clock {
@@ -1738,7 +1749,9 @@ select option {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.nepal-clock b { color: var(--teal); }
+.nepal-clock b {
+  color: var(--teal);
+}
 .box .nepal-clock {
   display: flex;
   justify-content: center;
@@ -1746,13 +1759,77 @@ select option {
   font-size: 13px;
   color: var(--muted);
 }
-.box .nepal-clock b { color: var(--navy); }
+.box .nepal-clock b {
+  color: var(--navy);
+}
 @media (max-width: 760px) {
   header .nepal-clock {
     flex-direction: column;
     align-items: flex-start;
     gap: 2px;
     font-size: 12px;
+  }
+}
+article,
+#body,
+.stats > *,
+.filters > * {
+  min-width: 0;
+}
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.stats h3 {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.filters select {
+  max-width: 100%;
+}
+.filters:empty {
+  display: none;
+}
+.procurement .card {
+  margin: 0 0 12px;
+  border-top: 4px solid var(--teal);
+}
+.procurement h3 {
+  font-size: clamp(17px, 1.5vw, 23px);
+}
+.procurement small {
+  margin: 0;
+  font-weight: 700;
+}
+details.card summary {
+  cursor: pointer;
+  color: var(--navy);
+  font-weight: 750;
+}
+.table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+@media (max-width: 1100px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .filters select {
+    width: 100%;
+  }
+  .stats {
+    gap: 9px;
+  }
+  .stats .card {
+    padding: 13px;
+    margin: 0;
+  }
+  .procurement {
+    margin-bottom: 14px;
+  }
+  .record div {
+    min-width: 0;
   }
 }
 </style></head><body><main></main><dialog></dialog><output></output><script>/**
@@ -1768,7 +1845,17 @@ If you want to use all the icons you can import it like:
 lucide.createIcons({icons});\``);if(typeof d>"u")throw new Error("`createIcons()` only works in a browser environment.");if(Array.from(d.querySelectorAll(`[${h}]`)).forEach(p=>kt(p,{nameAttr:h,icons:t,attrs:c})),M&&Array.from(d.querySelectorAll("template")).forEach(p=>yB({icons:t,nameAttr:h,attrs:c,root:p.content,inTemplates:M})),h==="data-lucide"){const p=d.querySelectorAll("[icon-name]");p.length>0&&(console.warn("[Lucide] Some icons were found with the now deprecated icon-name attribute. These will still be replaced for backwards compatibility, but will no longer be supported in v1.0 and you should switch to data-lucide"),Array.from(p).forEach(Vt=>kt(Vt,{nameAttr:"icon-name",icons:t,attrs:c})))}};a.AArrowDown=Bt,a.AArrowUp=zt,a.ALargeSmall=Dt,a.Accessibility=N0,a.Activity=qt,a.ActivitySquare=na,a.Ad=Ft,a.AirVent=Rt,a.Airplay=Tt,a.AlarmCheck=I,a.AlarmClock=Ut,a.AlarmClockCheck=I,a.AlarmClockMinus=X,a.AlarmClockOff=bt,a.AlarmClockPlus=Z,a.AlarmMinus=X,a.AlarmPlus=Z,a.AlarmSmoke=Ot,a.Album=ga,a.AlertCircle=$,a.AlertOctagon=f,a.AlertTriangle=W,a.AlignCenter=tt,a.AlignCenterHorizontal=Et,a.AlignCenterVertical=Gt,a.AlignEndHorizontal=Wt,a.AlignEndVertical=It,a.AlignHorizontalDistributeCenter=Xt,a.AlignHorizontalDistributeEnd=Zt,a.AlignHorizontalDistributeStart=Nt,a.AlignHorizontalJustifyCenter=Kt,a.AlignHorizontalJustifyEnd=Qt,a.AlignHorizontalJustifyStart=Jt,a.AlignHorizontalSpaceAround=jt,a.AlignHorizontalSpaceBetween=Yt,a.AlignJustify=dt,a.AlignLeft=G,a.AlignRight=ht,a.AlignStartHorizontal=_t,a.AlignStartVertical=xt,a.AlignVerticalDistributeCenter=ah,a.AlignVerticalDistributeEnd=th,a.AlignVerticalDistributeStart=hh,a.AlignVerticalJustifyCenter=dh,a.AlignVerticalJustifyEnd=ch,a.AlignVerticalJustifyStart=Mh,a.AlignVerticalSpaceAround=ph,a.AlignVerticalSpaceBetween=eh,a.Ambulance=lh,a.Ampersand=ih,a.Ampersands=nh,a.Amphora=rh,a.Anchor=oh,a.Angle=vh,a.Angry=$2,a.Annoyed=s2,a.Antenna=mh,a.Anvil=$h,a.Aperture=sh,a.AppWindow=Sh,a.AppWindowMac=gh,a.AppWindowMacMinus=yh,a.AppWindowMacPlus=uh,a.AppWindowMacX=Ch,a.AppWindowMinus=Ah,a.AppWindowPlus=Hh,a.AppWindowX=Vh,a.Apple=wh,a.Archive=Ph,a.ArchiveArrowDown=Lh,a.ArchiveArrowUp=N,a.ArchiveRestore=N,a.ArchiveX=fh,a.AreaChart=s1,a.Armchair=kh,a.ArmenianDram=Bh,a.ArrowBigDown=Dh,a.ArrowBigDownDash=zh,a.ArrowBigLeft=Fh,a.ArrowBigLeftDash=qh,a.ArrowBigRight=Th,a.ArrowBigRightDash=Rh,a.ArrowBigUp=Uh,a.ArrowBigUpDash=bh,a.ArrowDown=Qh,a.ArrowDown01=Oh,a.ArrowDown10=Eh,a.ArrowDownAZ=K,a.ArrowDownAz=K,a.ArrowDownCircle=k1,a.ArrowDownFromLine=Gh,a.ArrowDownLeft=Wh,a.ArrowDownLeftFromCircle=r,a.ArrowDownLeftFromSquare=P,a.ArrowDownLeftSquare=ra,a.ArrowDownNarrowWide=Ih,a.ArrowDownRight=Xh,a.ArrowDownRightFromCircle=o,a.ArrowDownRightFromSquare=k,a.ArrowDownRightSquare=oa,a.ArrowDownSquare=va,a.ArrowDownToDot=Zh,a.ArrowDownToLine=Nh,a.ArrowDownUp=Kh,a.ArrowDownWideNarrow=Q,a.ArrowDownZA=J,a.ArrowDownZa=J,a.ArrowLeft=_h,a.ArrowLeftCircle=B1,a.ArrowLeftFromLine=Jh,a.ArrowLeftRight=jh,a.ArrowLeftSquare=ma,a.ArrowLeftToLine=Yh,a.ArrowRight=h5,a.ArrowRightCircle=z1,a.ArrowRightFromLine=xh,a.ArrowRightLeft=a5,a.ArrowRightSquare=$a,a.ArrowRightToLine=t5,a.ArrowUp=o5,a.ArrowUp01=d5,a.ArrowUp10=c5,a.ArrowUpAZ=j,a.ArrowUpAz=j,a.ArrowUpCircle=D1,a.ArrowUpDown=M5,a.ArrowUpFromDot=p5,a.ArrowUpFromLine=e5,a.ArrowUpLeft=l5,a.ArrowUpLeftFromCircle=v,a.ArrowUpLeftFromSquare=B,a.ArrowUpLeftSquare=sa,a.ArrowUpNarrowWide=Y,a.ArrowUpRight=i5,a.ArrowUpRightFromCircle=m,a.ArrowUpRightFromSquare=z,a.ArrowUpRightSquare=ya,a.ArrowUpSquare=ua,a.ArrowUpToLine=n5,a.ArrowUpWideNarrow=r5,a.ArrowUpZA=_,a.ArrowUpZa=_,a.ArrowsFromAxisDashedHorizontal=x,a.ArrowsFromAxisDashedVertical=a1,a.ArrowsFromAxisHorizontal=v5,a.ArrowsFromAxisVertical=m5,a.ArrowsToAxisDashedHorizontal=t1,a.ArrowsToAxisDashedVertical=h1,a.ArrowsToAxisHorizontal=$5,a.ArrowsToAxisVertical=s5,a.ArrowsUpFromLine=y5,a.Asterisk=u5,a.AsteriskSquare=Ca,a.Asterism=C5,a.Astroid=g5,a.AtSign=A5,a.Atom=H5,a.AudioLines=w5,a.AudioLinesOff=V5,a.AudioLinesX=S5,a.AudioWaveform=L5,a.Avocado=f5,a.Award=P5,a.Axe=k5,a.Axis3D=d1,a.Axis3d=d1,a.AzerbaijaniManat=B5,a.Baby=z5,a.Backpack=D5,a.Bacon=q5,a.Badge=J5,a.BadgeAlert=M1,a.BadgeCent=F5,a.BadgeCheck=c1,a.BadgeDollarSign=R5,a.BadgeEuro=T5,a.BadgeExclamationPoint=M1,a.BadgeHelp=p1,a.BadgeIndianRupee=b5,a.BadgeInfo=U5,a.BadgeJapaneseYen=X5,a.BadgeMinus=O5,a.BadgeOff=E5,a.BadgePercent=G5,a.BadgePlus=W5,a.BadgePoundSterling=I5,a.BadgeQuestionMark=p1,a.BadgeRussianRuble=Z5,a.BadgeSwissFranc=N5,a.BadgeTurkishLira=K5,a.BadgeX=Q5,a.BaggageClaim=j5,a.Balcony=Y5,a.BallWave=_5,a.Balloon=x5,a.Ban=a4,a.Banana=t4,a.Bandage=h4,a.BangladeshiTaka=d4,a.Banknote=l4,a.BanknoteArrowDown=M4,a.BanknoteArrowUp=c4,a.BanknoteCheck=p4,a.BanknoteX=e4,a.BarChart=S1,a.BarChart2=w1,a.BarChart3=H1,a.BarChart4=A1,a.BarChartBig=g1,a.BarChartHorizontal=u1,a.BarChartHorizontalBig=y1,a.Barcode=i4,a.Barrel=n4,a.Baseball=r4,a.Baseline=o4,a.Basketball=v4,a.Bath=m4,a.Battery=g4,a.BatteryCharging=$4,a.BatteryExclamationPoint=e1,a.BatteryFull=s4,a.BatteryLow=y4,a.BatteryMedium=u4,a.BatteryPlus=C4,a.BatteryWarning=e1,a.BeachBall=A4,a.Beaker=H4,a.Bean=S4,a.BeanOff=V4,a.Bed=f4,a.BedDouble=w4,a.BedSingle=L4,a.Beef=k4,a.BeefOff=P4,a.Beer=B4,a.BeerOff=z4,a.BelarusianRuble=D4,a.Bell=E4,a.BellCheck=q4,a.BellDot=F4,a.BellElectric=R4,a.BellMinus=T4,a.BellOff=b4,a.BellPlus=U4,a.BellRing=O4,a.BetweenHorizonalEnd=l1,a.BetweenHorizonalStart=i1,a.BetweenHorizontalEnd=l1,a.BetweenHorizontalStart=i1,a.BetweenVerticalEnd=G4,a.BetweenVerticalStart=W4,a.BicepsFlexed=I4,a.BigWave=X4,a.Bike=Z0,a.Binary=Z4,a.Binoculars=K4,a.Biohazard=N4,a.Bird=Q4,a.Birdhouse=J4,a.Bitcoin=j4,a.Blend=Y4,a.Blender=_4,a.Blinds=x4,a.Blocks=a3,a.Bluetooth=c3,a.BluetoothConnected=t3,a.BluetoothOff=h3,a.BluetoothSearching=d3,a.Bold=m0,a.Bolt=M3,a.Bomb=p3,a.Bone=l3,a.BoneFracture=e3,a.Book=z3,a.BookA=i3,a.BookAlert=o1,a.BookAudio=n3,a.BookBookmark=n1,a.BookCheck=r3,a.BookCopy=o3,a.BookDashed=r1,a.BookDown=v3,a.BookExclamationPoint=o1,a.BookHeadphones=m3,a.BookHeart=s3,a.BookImage=$3,a.BookKey=y3,a.BookLock=u3,a.BookMarked=n1,a.BookMinus=C3,a.BookOpen=H3,a.BookOpenCheck=g3,a.BookOpenText=A3,a.BookPlus=V3,a.BookSearch=S3,a.BookTemplate=r1,a.BookText=w3,a.BookType=L3,a.BookUp=P3,a.BookUp2=f3,a.BookUser=k3,a.BookX=B3,a.Bookmark=b3,a.BookmarkCheck=D3,a.BookmarkMinus=q3,a.BookmarkOff=F3,a.BookmarkPlus=R3,a.BookmarkX=T3,a.BoomBox=U3,a.Bot=Z3,a.BotCheck=O3,a.BotMessageSquare=E3,a.BotMinus=G3,a.BotOff=W3,a.BotPlus=I3,a.BotX=X3,a.BottleWine=N3,a.BowArrow=K3,a.BowlChopsticks=J3,a.Bowling=Q3,a.Box=Y3,a.BoxDashed=j3,a.BoxSelect=za,a.Boxes=x3,a.BoxesLinked=_3,a.BoxingGlove=ad,a.Braces=v1,a.BracesSigma=td,a.Brackets=hd,a.Brain=pd,a.BrainCircuit=dd,a.BrainCog=cd,a.BrainOff=Md,a.BrickWall=id,a.BrickWallFire=ed,a.BrickWallShield=ld,a.Bridge=nd,a.Briefcase=$d,a.BriefcaseBusiness=rd,a.BriefcaseConveyorBelt=od,a.BriefcaseMedical=vd,a.BriefcasePlus=md,a.BringToFront=sd,a.Broccoli=yd,a.Broom=Cd,a.BroomSparkles=ud,a.Brush=Ad,a.BrushCleaning=gd,a.Bubbles=Hd,a.Bug=fd,a.BugOff=Vd,a.BugPlay=Sd,a.BugStop=wd,a.BugX=Ld,a.Building=kd,a.Building2=m1,a.BuildingComplex=m1,a.BuildingComplexPlus=Pd,a.Bus=zd,a.BusFront=Bd,a.Cable=qd,a.CableCar=Dd,a.Cake=Rd,a.CakeSlice=Fd,a.Calculator=Td,a.Calendar=r6,a.Calendar1=bd,a.CalendarArrowDown=Ud,a.CalendarArrowLeft=Od,a.CalendarArrowRight=Ed,a.CalendarArrowUp=Gd,a.CalendarCheck=Id,a.CalendarCheck2=Wd,a.CalendarChevronsLeft=Xd,a.CalendarChevronsRight=Zd,a.CalendarClock=Nd,a.CalendarCog=Kd,a.CalendarDayFirst=Qd,a.CalendarDayLast=Jd,a.CalendarDays=jd,a.CalendarDot=Yd,a.CalendarFold=_d,a.CalendarHeart=xd,a.CalendarMinus=t6,a.CalendarMinus2=a6,a.CalendarOff=h6,a.CalendarPlus=c6,a.CalendarPlus2=d6,a.CalendarRange=M6,a.CalendarRss=p6,a.CalendarSearch=e6,a.CalendarSync=l6,a.CalendarX=n6,a.CalendarX2=i6,a.Calendars=o6,a.Camcorder=m6,a.CamcorderOff=v6,a.Camera=s6,a.CameraOff=$6,a.Can=u6,a.CanSoda=y6,a.CandlestickChart=C1,a.Candy=A6,a.CandyCane=C6,a.CandyOff=g6,a.Cannabis=V6,a.CannabisOff=H6,a.Cap=S6,a.Captions=$1,a.CaptionsOff=w6,a.Car=z6,a.CarBattery=L6,a.CarFront=f6,a.CarPlug=P6,a.CarTaxiFront=k6,a.CarZap=B6,a.Caravan=D6,a.CardSim=q6,a.CaretsFromAxisDashedHorizontal=F6,a.CaretsFromAxisDashedVertical=R6,a.CaretsFromAxisHorizontal=T6,a.CaretsFromAxisVertical=b6,a.CaretsToAxisDashedHorizontal=i,a.CaretsToAxisDashedVertical=n,a.CaretsToAxisHorizontal=U6,a.CaretsToAxisVertical=O6,a.Carrot=E6,a.Carton=X6,a.CartonOff=G6,a.CaseLower=W6,a.CaseSensitive=I6,a.CaseUpper=Z6,a.CassetteTape=N6,a.Cast=K6,a.Castle=Q6,a.Cat=J6,a.Cctv=Y6,a.CctvOff=j6,a.Certificate=_6,a.ChartArea=s1,a.ChartBar=u1,a.ChartBarBig=y1,a.ChartBarDecreasing=x6,a.ChartBarIncreasing=a8,a.ChartBarStacked=t8,a.ChartBellCurve=h8,a.ChartCandlestick=C1,a.ChartColumn=H1,a.ChartColumnBig=g1,a.ChartColumnDecreasing=d8,a.ChartColumnIncreasing=A1,a.ChartColumnStacked=c8,a.ChartGantt=M8,a.ChartLine=V1,a.ChartNetwork=p8,a.ChartNoAxesColumn=w1,a.ChartNoAxesColumnDecreasing=e8,a.ChartNoAxesColumnIncreasing=S1,a.ChartNoAxesCombined=l8,a.ChartNoAxesGantt=L1,a.ChartPie=f1,a.ChartQuadrant=i8,a.ChartRadar=n8,a.ChartScatter=P1,a.ChartSpline=r8,a.Check=m8,a.CheckCheck=o8,a.CheckCircle=q1,a.CheckCircle2=F1,a.CheckLine=v8,a.CheckSquare=Ha,a.CheckSquare2=Va,a.Cheese=$8,a.ChefHat=s8,a.Cherry=y8,a.ChessBishop=u8,a.ChessKing=C8,a.ChessKnight=H8,a.ChessPawn=g8,a.ChessQueen=A8,a.ChessRook=V8,a.ChevronDown=S8,a.ChevronDownCircle=R1,a.ChevronDownSquare=Sa,a.ChevronFirst=w8,a.ChevronLast=L8,a.ChevronLeft=f8,a.ChevronLeftCircle=T1,a.ChevronLeftSquare=wa,a.ChevronRight=P8,a.ChevronRightCircle=b1,a.ChevronRightSquare=La,a.ChevronUp=k8,a.ChevronUpCircle=U1,a.ChevronUpSquare=fa,a.ChevronsDown=D8,a.ChevronsDownUp=z8,a.ChevronsDownUpOffset=B8,a.ChevronsFromAxisDashedHorizontal=q8,a.ChevronsFromAxisDashedVertical=F8,a.ChevronsFromAxisHorizontal=R8,a.ChevronsFromAxisVertical=T8,a.ChevronsLeft=O8,a.ChevronsLeftRight=U8,a.ChevronsLeftRightEllipsis=b8,a.ChevronsRight=W8,a.ChevronsRightLeft=G8,a.ChevronsRightLeftOffset=E8,a.ChevronsToAxisDashedHorizontal=I8,a.ChevronsToAxisDashedVertical=X8,a.ChevronsToAxisHorizontal=Z8,a.ChevronsToAxisVertical=N8,a.ChevronsUp=Q8,a.ChevronsUpDown=K8,a.ChocolateBar=J8,a.Church=j8,a.Cigarette=_8,a.CigaretteOff=Y8,a.Cinema=x8,a.Circle=_c,a.CircleAlert=$,a.CircleArrowDown=k1,a.CircleArrowDownLeftExit=r,a.CircleArrowDownRightExit=o,a.CircleArrowLeft=B1,a.CircleArrowOutDownLeft=r,a.CircleArrowOutDownRight=o,a.CircleArrowOutUpLeft=v,a.CircleArrowOutUpRight=m,a.CircleArrowRight=z1,a.CircleArrowUp=D1,a.CircleArrowUpLeftExit=v,a.CircleArrowUpRightExit=m,a.CircleBounce=ac,a.CircleCheck=F1,a.CircleCheckBig=q1,a.CircleChevronDown=R1,a.CircleChevronLeft=T1,a.CircleChevronRight=b1,a.CircleChevronUp=U1,a.CircleChevronsDown=tc,a.CircleChevronsLeft=hc,a.CircleChevronsRight=dc,a.CircleChevronsUp=cc,a.CircleDashed=Mc,a.CircleDashedCheck=pc,a.CircleDivide=O1,a.CircleDollarSign=lc,a.CircleDollarSignOff=ec,a.CircleDot=nc,a.CircleDotDashed=ic,a.CircleEllipsis=rc,a.CircleEqual=oc,a.CircleEuro=vc,a.CircleExclamationPoint=$,a.CircleFadingArrowUp=mc,a.CircleFadingCheck=$c,a.CircleFadingPlay=sc,a.CircleFadingPlus=yc,a.CircleGauge=E1,a.CircleHelp=u,a.CircleLetterA=uc,a.CircleLetterB=Cc,a.CircleLetterC=G1,a.CircleLetterD=gc,a.CircleLetterE=Ac,a.CircleLetterF=Hc,a.CircleLetterG=Vc,a.CircleLetterH=Sc,a.CircleLetterI=wc,a.CircleLetterJ=Lc,a.CircleLetterK=fc,a.CircleLetterL=Pc,a.CircleLetterM=kc,a.CircleLetterN=Bc,a.CircleLetterO=zc,a.CircleLetterP=y,a.CircleLetterPOff=s,a.CircleLetterQ=Dc,a.CircleLetterR=qc,a.CircleLetterS=Ec,a.CircleLetterT=Fc,a.CircleLetterU=Tc,a.CircleLetterV=Rc,a.CircleLetterW=bc,a.CircleLetterX=Uc,a.CircleLetterY=Oc,a.CircleLetterZ=Gc,a.CircleList=Wc,a.CircleMinus=W1,a.CircleOff=Ic,a.CircleParking=y,a.CircleParkingOff=s,a.CirclePause=I1,a.CirclePercent=X1,a.CirclePersonArmsSpread=Xc,a.CirclePile=Zc,a.CirclePlay=Z1,a.CirclePlus=N1,a.CirclePoundSterling=Nc,a.CirclePower=K1,a.CircleQuestionMark=u,a.CircleSlash=Kc,a.CircleSlash2=Q1,a.CircleSlashed=Q1,a.CircleSmall=Jc,a.CircleSmallOff=Qc,a.CircleSpeedLines=jc,a.CircleStar=Yc,a.CircleStop=J1,a.CircleUser=Y1,a.CircleUserRound=j1,a.CircleX=_1,a.CirclesSmall=xc,a.CircuitBoard=a7,a.Citrus=t7,a.Clapperboard=h7,a.ClefAlto=d7,a.ClefBass=c7,a.ClefTreble=M7,a.Clipboard=m7,a.ClipboardCheck=p7,a.ClipboardClock=e7,a.ClipboardCopy=l7,a.ClipboardEdit=a2,a.ClipboardList=i7,a.ClipboardMinus=n7,a.ClipboardPaste=r7,a.ClipboardPen=a2,a.ClipboardPenLine=x1,a.ClipboardPlus=o7,a.ClipboardSignature=x1,a.ClipboardType=v7,a.ClipboardX=s7,a.Clock=T7,a.Clock1=$7,a.Clock10=y7,a.Clock11=C7,a.Clock12=u7,a.Clock2=g7,a.Clock3=A7,a.Clock4=H7,a.Clock5=V7,a.Clock6=S7,a.Clock7=w7,a.Clock8=L7,a.Clock9=f7,a.ClockAlert=t2,a.ClockArrowDown=P7,a.ClockArrowLeft=k7,a.ClockArrowRight=B7,a.ClockArrowUp=z7,a.ClockCheck=D7,a.ClockExclamationPoint=t2,a.ClockFading=q7,a.ClockPlus=F7,a.ClockX=R7,a.ClosedCaption=b7,a.Cloud=a9,a.CloudAlert=d2,a.CloudBackup=U7,a.CloudCheck=W7,a.CloudCog=O7,a.CloudDownload=h2,a.CloudDrizzle=E7,a.CloudExclamationPoint=d2,a.CloudFog=G7,a.CloudHail=I7,a.CloudLightning=X7,a.CloudMoon=N7,a.CloudMoonRain=Z7,a.CloudOff=K7,a.CloudRain=J7,a.CloudRainWind=Q7,a.CloudSnow=j7,a.CloudSun=_7,a.CloudSunRain=Y7,a.CloudSync=x7,a.CloudUpload=c2,a.Cloudy=t9,a.Clover=h9,a.Club=d9,a.Code=c9,a.Code2=M2,a.CodeSquare=Pa,a.CodeXml=M2,a.Coffee=M9,a.Cog=p9,a.Coins=e9,a.Columns=p2,a.Columns2=p2,a.Columns2PlusLeft=l9,a.Columns2PlusRight=i9,a.Columns3=e2,a.Columns3Cog=C,a.Columns4=n9,a.ColumnsSettings=C,a.Combine=r9,a.Command=o9,a.Compass=v9,a.Component=m9,a.Computer=$9,a.ConciergeBell=s9,a.Cone=y9,a.Construction=u9,a.Contact=C9,a.Contact2=l2,a.ContactRound=l2,a.Container=g9,a.Contrast=A9,a.Cookie=H9,a.CookingPot=V9,a.Copy=k9,a.CopyCheck=S9,a.CopyMinus=w9,a.CopyPlus=L9,a.CopySlash=f9,a.CopyX=P9,a.Copyleft=B9,a.Copyright=G1,a.CornerDownLeft=z9,a.CornerDownRight=D9,a.CornerLeftDown=q9,a.CornerLeftUp=F9,a.CornerRightDown=R9,a.CornerRightUp=T9,a.CornerUpLeft=b9,a.CornerUpRight=U9,a.Cpu=G9,a.CpuAi=O9,a.CreativeCommons=E9,a.CreditCard=K9,a.CreditCardCheck=I9,a.CreditCardMinus=W9,a.CreditCardPlus=X9,a.CreditCardReader=Z9,a.CreditCardX=N9,a.Croissant=Q9,a.Crop=J9,a.Cross=j9,a.Crosshair=Y9,a.Crown=_9,a.Cuboid=x9,a.CupSoda=aM,a.Cupcake=tM,a.CurlyBraces=v1,a.Currency=hM,a.Cylinder=dM,a.Dam=cM,a.Database=$M,a.DatabaseArrowDown=MM,a.DatabaseArrowUp=pM,a.DatabaseBackup=eM,a.DatabaseCheck=lM,a.DatabaseCog=iM,a.DatabaseMinus=nM,a.DatabasePlus=rM,a.DatabaseSearch=oM,a.DatabaseX=vM,a.DatabaseZap=mM,a.DecimalsArrowLeft=sM,a.DecimalsArrowRight=yM,a.Delete=uM,a.Dessert=CM,a.DiagramFlowHorizontal=VM,a.DiagramFlowVertical=gM,a.DiagramSankey=AM,a.Diameter=HM,a.Diamond=LM,a.DiamondMinus=SM,a.DiamondPercent=i2,a.DiamondPlus=wM,a.Dice1=fM,a.Dice2=PM,a.Dice3=kM,a.Dice4=BM,a.Dice5=DM,a.Dice6=zM,a.Dices=qM,a.Diff=FM,a.Disc=UM,a.Disc2=RM,a.Disc3=TM,a.DiscAlbum=bM,a.DisplayPort=OM,a.Divide=EM,a.DivideCircle=O1,a.DivideSquare=Da,a.Dna=WM,a.DnaOff=GM,a.Dock=IM,a.Dog=XM,a.Doghouse=ZM,a.DollarSign=NM,a.Dome=KM,a.Donut=QM,a.DoorClosed=_M,a.DoorClosedCog=JM,a.DoorClosedLocked=jM,a.DoorClosedPackage=YM,a.DoorOpen=xM,a.DoorStairwell=ap,a.Dot=tp,a.DotSquare=qa,a.Download=hp,a.DownloadCloud=h2,a.DraftingCompass=dp,a.Drama=cp,a.Drill=Mp,a.Drone=pp,a.Droplet=lp,a.DropletOff=ep,a.Droplets=ip,a.Drum=np,a.Drumstick=rp,a.Duck=op,a.Dumbbell=vp,a.Ear=$p,a.EarOff=mp,a.Earbuds=yp,a.EarbudsOff=sp,a.Earth=n2,a.EarthLock=up,a.Eclipse=Cp,a.Edit=e,a.Edit2=I0,a.Edit3=W0,a.Egg=Vp,a.EggCrack=gp,a.EggFried=Ap,a.EggOff=Hp,a.EighthNote=o2,a.EighthNotes=r2,a.Eject=Sp,a.Elevator=wp,a.Ellipse=Lp,a.Ellipsis=m2,a.EllipsisVertical=v2,a.EmiratiDirham=fp,a.Engine=Pp,a.Equal=Dp,a.EqualApproximately=Bp,a.EqualApproximatelyNot=kp,a.EqualNot=zp,a.EqualSquare=Fa,a.Eraser=qp,a.EthernetPort=Fp,a.Euro=Rp,a.EvCharger=Tp,a.ExclamationMark=bp,a.Expand=Up,a.ExternalLink=Op,a.Eye=Ip,a.EyeClosed=Gp,a.EyeDashed=Ep,a.EyeOff=Wp,a.FaceAngry=$2,a.FaceExpressionless=s2,a.FaceGrinning=y2,a.FaceNeutral=u2,a.FaceSlightlyFrowning=C2,a.FaceSlightlySmiling=A2,a.FaceSlightlySmilingPlus=g2,a.Factory=Xp,a.Fan=Zp,a.FastForward=Np,a.Faucet=Kp,a.Feather=Qp,a.Fence=Jp,a.FerrisWheel=jp,a.File=fe,a.FileArchive=Yp,a.FileAudio=g,a.FileAudio2=g,a.FileAxis3D=H2,a.FileAxis3d=H2,a.FileBadge=V2,a.FileBadge2=V2,a.FileBarChart=L2,a.FileBarChart2=f2,a.FileBox=_p,a.FileBraces=w2,a.FileBracesCorner=S2,a.FileChartColumn=f2,a.FileChartColumnIncreasing=L2,a.FileChartLine=P2,a.FileChartPie=k2,a.FileCheck=xp,a.FileCheck2=B2,a.FileCheckCorner=B2,a.FileClock=ae,a.FileCode=te,a.FileCode2=z2,a.FileCodeCorner=z2,a.FileCog=D2,a.FileCog2=D2,a.FileDatabase=he,a.FileDiff=de,a.FileDigit=ce,a.FileDown=Me,a.FileEdit=U2,a.FileExclamationPoint=q2,a.FileHeadphone=g,a.FileHeart=pe,a.FileImage=ee,a.FileInput=le,a.FileJson=w2,a.FileJson2=S2,a.FileKey=F2,a.FileKey2=F2,a.FileLineChart=P2,a.FileLock=R2,a.FileLock2=R2,a.FileMinus=ie,a.FileMinus2=T2,a.FileMinusCorner=T2,a.FileMusic=ne,a.FileOutput=re,a.FilePen=U2,a.FilePenLine=b2,a.FilePieChart=k2,a.FilePlay=O2,a.FilePlus=oe,a.FilePlus2=E2,a.FilePlusCorner=E2,a.FileQuestion=G2,a.FileQuestionMark=G2,a.FileScan=ve,a.FileSearch=me,a.FileSearch2=W2,a.FileSearchCorner=W2,a.FileSignal=I2,a.FileSignature=b2,a.FileSliders=$e,a.FileSpreadsheet=se,a.FileStack=ye,a.FileSymlink=ue,a.FileTerminal=Ce,a.FileText=Ae,a.FileTextSparkles=ge,a.FileType=He,a.FileType2=X2,a.FileTypeCorner=X2,a.FileUp=Ve,a.FileUser=Se,a.FileVideo=O2,a.FileVideo2=Z2,a.FileVideoCamera=Z2,a.FileVolume=we,a.FileVolume2=I2,a.FileWarning=q2,a.FileX=Le,a.FileX2=N2,a.FileXCorner=N2,a.Files=Pe,a.Film=ke,a.Filter=Y2,a.FilterX=j2,a.Fingerprint=K2,a.FingerprintPattern=K2,a.FireExtinguisher=Be,a.Fish=qe,a.FishOff=ze,a.FishSymbol=De,a.FishingHook=Fe,a.FishingRod=Re,a.Flag=Oe,a.FlagOff=Te,a.FlagTriangleLeft=be,a.FlagTriangleRight=Ue,a.Flame=Ee,a.FlameKindling=We,a.Flashlight=Ie,a.FlashlightOff=Ge,a.FlaskConical=Ze,a.FlaskConicalOff=Xe,a.FlaskRound=Ne,a.FlipHorizontal=q,a.FlipHorizontal2=i,a.FlipVertical=D,a.FlipVertical2=n,a.Flower=Qe,a.Flower2=Ke,a.Focus=Je,a.FoldHorizontal=h1,a.FoldVertical=t1,a.Folder=kl,a.FolderArchive=je,a.FolderBookmark=_e,a.FolderBox=Ye,a.FolderCheck=xe,a.FolderClock=al,a.FolderClosed=tl,a.FolderCode=hl,a.FolderCog=Q2,a.FolderCog2=Q2,a.FolderDot=dl,a.FolderDown=cl,a.FolderEdit=J2,a.FolderGit=pl,a.FolderGit2=Ml,a.FolderHeart=el,a.FolderInput=ll,a.FolderKanban=il,a.FolderKey=nl,a.FolderLock=rl,a.FolderMinus=ol,a.FolderNetwork=vl,a.FolderOpen=$l,a.FolderOpenDot=ml,a.FolderOutput=sl,a.FolderPen=J2,a.FolderPlus=ul,a.FolderPlusCorner=yl,a.FolderRoot=Cl,a.FolderSearch=Al,a.FolderSearch2=gl,a.FolderSymlink=Hl,a.FolderSync=Vl,a.FolderTree=Sl,a.FolderUp=wl,a.FolderUser=Ll,a.FolderUsers=fl,a.FolderX=Pl,a.Folders=Bl,a.Football=Dl,a.FootballHelmet=zl,a.Footprints=ql,a.ForkKnife=Ct,a.ForkKnifeCrossed=ut,a.Forklift=Fl,a.Form=Rl,a.FormInput=J0,a.Forward=Tl,a.Frame=bl,a.Frown=C2,a.Fuel=Ul,a.Fullscreen=Ol,a.FunctionSquare=Ra,a.Funnel=Y2,a.FunnelPlus=El,a.FunnelX=j2,a.Galaxy=Gl,a.GalleryHorizontal=Il,a.GalleryHorizontalEnd=Wl,a.GalleryThumbnails=Xl,a.GalleryVertical=Nl,a.GalleryVerticalEnd=Zl,a.Gamepad=Jl,a.Gamepad2=Kl,a.GamepadDirectional=Ql,a.GanttChart=L1,a.GanttChartSquare=T,a.GapHorizontal=jl,a.GapVertical=Yl,a.Gauge=_l,a.GaugeCircle=E1,a.Gavel=ai,a.Gem=xl,a.GeorgianLari=ti,a.Germ=di,a.GermOff=hi,a.Ghost=ci,a.Gift=Mi,a.GitBranch=li,a.GitBranchMinus=pi,a.GitBranchPlus=ei,a.GitCommit=_2,a.GitCommitHorizontal=_2,a.GitCommitVertical=ii,a.GitCompare=ri,a.GitCompareArrows=ni,a.GitFork=oi,a.GitGraph=vi,a.GitMerge=$i,a.GitMergeConflict=mi,a.GitPullRequest=Ai,a.GitPullRequestArrow=si,a.GitPullRequestClosed=yi,a.GitPullRequestCreate=Ci,a.GitPullRequestCreateArrow=ui,a.GitPullRequestDraft=gi,a.GlassWater=Hi,a.Glasses=Vi,a.Globe=zi,a.Globe2=n2,a.GlobeBan=Si,a.GlobeCheck=wi,a.GlobeClock=Li,a.GlobeCode=fi,a.GlobeLock=Pi,a.GlobeOff=ki,a.GlobePlus=Bi,a.GlobeX=Di,a.Goal=qi,a.GolfBall=Fi,a.Gpu=Ri,a.Grab=p0,a.GraduationCap=Ti,a.Grape=bi,a.GraphHub=Ui,a.GraphPath=Oi,a.GraphRing=Ei,a.GraphStar=Gi,a.Grid=A,a.Grid2X2=h0,a.Grid2X2Check=x2,a.Grid2X2Plus=a0,a.Grid2X2X=t0,a.Grid2x2=h0,a.Grid2x2Check=x2,a.Grid2x2Plus=a0,a.Grid2x2X=t0,a.Grid3X2=d0,a.Grid3X3=A,a.Grid3X3Off=c0,a.Grid3x2=d0,a.Grid3x3=A,a.Grid3x3Off=c0,a.GridLines=Xi,a.GridLinesHorizontal=Wi,a.GridLinesVertical=Ii,a.Grip=Ki,a.GripHorizontal=Zi,a.GripVertical=Ni,a.Groceries=Qi,a.Group=Ji,a.Guitar=Yi,a.GuitarElectric=ji,a.HalfNote=M0,a.Ham=_i,a.Hamburger=xi,a.Hammer=tn,a.HammerBallPeen=an,a.Hand=ln,a.HandCoins=hn,a.HandFist=dn,a.HandGrab=p0,a.HandHeart=cn,a.HandHelping=e0,a.HandMetal=Mn,a.HandPlatter=pn,a.HandTruck=en,a.Handbag=nn,a.HandleBottomRight=rn,a.HandsFolded=on,a.Handshake=vn,a.HardDrive=sn,a.HardDriveDownload=mn,a.HardDriveUpload=$n,a.HardHat=yn,a.Hash=un,a.HatGlasses=Cn,a.Haze=gn,a.Hd=An,a.HdmiPort=Hn,a.Heading=$0,a.Heading1=Vn,a.Heading2=Sn,a.Heading3=wn,a.Heading4=Ln,a.Heading5=fn,a.Heading6=Pn,a.HeadphoneOff=kn,a.Headphones=Bn,a.Headset=zn,a.Heart=On,a.HeartCrack=Dn,a.HeartHandshake=qn,a.HeartMinus=Fn,a.HeartOff=Rn,a.HeartPlus=Tn,a.HeartPulse=bn,a.HeartX=Un,a.Heater=En,a.Helicopter=Xn,a.HelpCircle=u,a.HelpingHand=e0,a.Hexagon=Gn,a.Highlighter=Wn,a.HikingStick=In,a.History=_0,a.HockeyStick=l0,a.Hole=Zn,a.Home=i0,a.Hop=Kn,a.HopOff=Nn,a.Hospital=Qn,a.HotAirBalloon=Jn,a.Hotel=jn,a.Hourglass=_n,a.HourglassCog=Yn,a.House=i0,a.HouseArrowLeft=xn,a.HouseArrowRight=ar,a.HouseCog=tr,a.HouseCrackGround=hr,a.HouseHeart=dr,a.HousePlug=cr,a.HousePlus=pr,a.HousePlusCenter=Mr,a.HouseWifi=er,a.Houses=lr,a.IceCream=r0,a.IceCream2=n0,a.IceCreamBowl=n0,a.IceCreamCone=r0,a.IceHockey=l0,a.IceSkate=ir,a.IdCard=rr,a.IdCardLanyard=nr,a.Image=gr,a.ImageDown=or,a.ImageExclamationPoint=vr,a.ImageMinus=mr,a.ImageOff=$r,a.ImagePlay=sr,a.ImagePlus=yr,a.ImageSparkles=ur,a.ImageUp=Cr,a.ImageUpscale=wr,a.Images=Ar,a.Import=Hr,a.Inbox=Vr,a.Indent=V,a.IndentDecrease=H,a.IndentIncrease=V,a.IndianRupee=Sr,a.Infinity=Lr,a.Info=fr,a.Inspect=Ea,a.InspectionPanel=Pr,a.Italic=kr,a.IterationCcw=Br,a.IterationCw=zr,a.IvBag=qr,a.Jacket=Dr,a.JapaneseYen=Fr,a.Joystick=Rr,a.Kanban=Tr,a.KanbanSquare=Ta,a.KanbanSquareDashed=ka,a.Kayak=br,a.KazakhTenge=Ur,a.Key=Gr,a.KeyRound=Or,a.KeySquare=Er,a.Keyboard=Xr,a.KeyboardMusic=Wr,a.KeyboardOff=Ir,a.Lambda=Zr,a.Lamp=Yr,a.LampCeiling=Nr,a.LampDesk=Kr,a.LampFloor=Qr,a.LampWallDown=Jr,a.LampWallUp=jr,a.LandPlot=_r,a.Landmark=xr,a.Languages=ao,a.Laptop=Mo,a.Laptop2=o0,a.LaptopMinimal=o0,a.LaptopMinimalCheck=to,a.LaptopMinimalOff=ho,a.LaptopMinimalX=co,a.Laser=po,a.Lasso=lo,a.LassoSelect=eo,a.Laugh=y2,a.LayerArrowDown=io,a.LayerArrowUp=no,a.Layers=v0,a.Layers2=ro,a.Layers3=v0,a.LayersArrowDown=oo,a.LayersArrowUp=vo,a.LayersMinus=mo,a.LayersPlus=$o,a.Layout=G0,a.LayoutArrowDown=so,a.LayoutArrowRight=yo,a.LayoutDashboard=uo,a.LayoutFreeform=Co,a.LayoutGrid=Ho,a.LayoutGridCircles=go,a.LayoutGridPlus=Ao,a.LayoutList=Vo,a.LayoutPanelLeft=So,a.LayoutPanelTop=wo,a.LayoutTemplate=Lo,a.Leaf=fo,a.LeafyGreen=Po,a.Leather=Bo,a.LeatherOff=ko,a.Lectern=zo,a.Lens=qo,a.LensConcave=Do,a.LensConvex=Fo,a.LetterA=Ro,a.LetterB=m0,a.LetterC=To,a.LetterD=bo,a.LetterE=Uo,a.LetterF=Oo,a.LetterG=Eo,a.LetterH=$0,a.LetterI=Go,a.LetterJ=Wo,a.LetterK=Io,a.LetterL=Xo,a.LetterM=Zo,a.LetterN=No,a.LetterO=Ko,a.LetterP=Qo,a.LetterQ=Jo,a.LetterR=jo,a.LetterS=Yo,a.LetterSpacing=_o,a.LetterT=xo,a.LetterText=ct,a.LetterU=av,a.LetterV=cv,a.LetterW=tv,a.LetterX=hv,a.LetterY=dv,a.LetterZ=Mv,a.Letters=pv,a.Library=lv,a.LibraryBig=ev,a.LibrarySquare=ba,a.LifeBuoy=iv,a.Ligature=nv,a.Lightbulb=ov,a.LightbulbOff=rv,a.Lighthouse=vv,a.LineChart=V1,a.LineDotBottomVertical=mv,a.LineDotLeftHorizontal=$v,a.LineDotRightHorizontal=sv,a.LineDotTopVertical=yv,a.LineHeight=uv,a.LineSquiggle=Cv,a.LineStyle=gv,a.Link=Vv,a.Link2=C0,a.Link2Off=u0,a.LinkBroken=s0,a.LinkHorizontal=C0,a.LinkHorizontalBroken=y0,a.LinkHorizontalOff=u0,a.LinkInterlocked=Av,a.LinkOff=Hv,a.List=Nv,a.ListCheck=Sv,a.ListChecks=wv,a.ListChevronsDownUp=Lv,a.ListChevronsUpDown=fv,a.ListClock=Pv,a.ListCollapse=kv,a.ListEnd=Bv,a.ListFilter=Dv,a.ListFilterPlus=zv,a.ListIndentDecrease=H,a.ListIndentIncrease=V,a.ListMinus=qv,a.ListMusic=Fv,a.ListOrdered=Rv,a.ListPlus=Tv,a.ListRestart=bv,a.ListSortAscending=Uv,a.ListSortDescending=Ov,a.ListStart=Ev,a.ListTodo=Gv,a.ListTree=Wv,a.ListVideo=Xv,a.ListX=Zv,a.ListXCorner=Iv,a.Loader=Qv,a.Loader2=g0,a.LoaderCircle=g0,a.LoaderPinwheel=Kv,a.Locate=Yv,a.LocateFixed=Jv,a.LocateOff=jv,a.LocationEdit=S0,a.Lock=xv,a.LockKeyhole=_v,a.LockKeyholeOpen=A0,a.LockOpen=H0,a.LogIn=am,a.LogOut=tm,a.Logs=hm,a.Lollipop=dm,a.Luggage=cm,a.MSquare=U,a.Magnet=Mm,a.Mail=ym,a.MailAlert=S,a.MailBadge=pm,a.MailCheck=em,a.MailClock=lm,a.MailDot=im,a.MailExclamationPoint=S,a.MailMinus=nm,a.MailOpen=rm,a.MailPen=om,a.MailPlus=vm,a.MailQuestion=V0,a.MailQuestionMark=V0,a.MailSearch=mm,a.MailSend=$m,a.MailWarning=S,a.MailX=sm,a.Mailbox=um,a.Mails=Cm,a.Mango=gm,a.Map=Tm,a.MapMinus=Am,a.MapPin=qm,a.MapPinCheck=Vm,a.MapPinCheckInside=Hm,a.MapPinHouse=Sm,a.MapPinMinus=Lm,a.MapPinMinusInside=wm,a.MapPinOff=fm,a.MapPinPen=S0,a.MapPinPlus=km,a.MapPinPlusInside=Pm,a.MapPinSearch=Bm,a.MapPinX=Dm,a.MapPinXInside=zm,a.MapPinned=Fm,a.MapPlus=Rm,a.Margin=Im,a.MarginBottom=bm,a.MarginHorizontal=Um,a.MarginLeft=Om,a.MarginRight=Em,a.MarginTop=Gm,a.MarginVertical=Wm,a.Mars=Zm,a.MarsStroke=Xm,a.Martini=Nm,a.Maximize=Qm,a.Maximize2=Km,a.Medal=Jm,a.Megaphone=Ym,a.MegaphoneOff=jm,a.Meh=u2,a.MemoryStick=_m,a.Menu=xm,a.MenuSquare=Ua,a.Merge=a$,a.MessageCircle=o$,a.MessageCircleAlert=w,a.MessageCircleCheck=t$,a.MessageCircleCode=h$,a.MessageCircleDashed=c$,a.MessageCircleDashedCheck=d$,a.MessageCircleExclamationPoint=w,a.MessageCircleHeart=M$,a.MessageCircleMore=p$,a.MessageCircleOff=e$,a.MessageCirclePlus=l$,a.MessageCircleQuestion=w0,a.MessageCircleQuestionMark=w0,a.MessageCircleReply=i$,a.MessageCircleText=n$,a.MessageCircleWarning=w,a.MessageCircleX=r$,a.MessageSquare=P$,a.MessageSquareAlert=L,a.MessageSquareCheck=v$,a.MessageSquareCode=m$,a.MessageSquareDashed=$$,a.MessageSquareDiff=s$,a.MessageSquareDot=y$,a.MessageSquareExclamationPoint=L,a.MessageSquareHeart=u$,a.MessageSquareLock=C$,a.MessageSquareMore=g$,a.MessageSquareOff=A$,a.MessageSquarePlus=H$,a.MessageSquareQuote=V$,a.MessageSquareReply=S$,a.MessageSquareShare=w$,a.MessageSquareText=L$,a.MessageSquareWarning=L,a.MessageSquareX=f$,a.MessagesCircle=k$,a.MessagesSquare=B$,a.Metronome=z$,a.Mic=F$,a.Mic2=f0,a.MicAudioLines=D$,a.MicOff=q$,a.MicSignal=L0,a.MicVocal=f0,a.Microchip=R$,a.Microscope=T$,a.Microwave=b$,a.MidiPort=U$,a.Milestone=O$,a.Milk=G$,a.MilkOff=E$,a.Minimize=I$,a.Minimize2=W$,a.Minus=X$,a.MinusCircle=W1,a.MinusSquare=Oa,a.MirrorRectangular=Z$,a.MirrorRound=N$,a.Monitor=ls,a.MonitorActivity=K$,a.MonitorCheck=Q$,a.MonitorCloud=J$,a.MonitorCog=j$,a.MonitorDot=Y$,a.MonitorDown=_$,a.MonitorOff=x$,a.MonitorPause=as,a.MonitorPc=ts,a.MonitorPlay=hs,a.MonitorSmartphone=ds,a.MonitorSpeaker=cs,a.MonitorStop=Ms,a.MonitorUp=ps,a.MonitorX=es,a.Moon=ns,a.MoonStar=is,a.Mop=os,a.MopSparkles=rs,a.Moped=vs,a.MoreHorizontal=m2,a.MoreVertical=v2,a.Mosque=ms,a.Motorbike=$s,a.MoundShovel=ys,a.Mountain=us,a.MountainSnow=ss,a.Mouse=Ps,a.MouseLeft=Cs,a.MouseOff=gs,a.MousePointer=ws,a.MousePointer2=Hs,a.MousePointer2Off=As,a.MousePointerBan=Vs,a.MousePointerClick=Ss,a.MousePointerSquareDashed=Ba,a.MouseRight=Ls,a.Mouth=ks,a.MouthOff=fs,a.Move=Ws,a.Move3D=P0,a.Move3d=P0,a.MoveDiagonal=Bs,a.MoveDiagonal2=zs,a.MoveDown=Fs,a.MoveDownLeft=Ds,a.MoveDownRight=qs,a.MoveHorizontal=Rs,a.MoveLeft=Ts,a.MoveRight=Us,a.MoveUp=Es,a.MoveUpLeft=bs,a.MoveUpRight=Os,a.MoveVertical=Gs,a.Music=r2,a.Music2=o2,a.Music3=M0,a.Music4=ea,a.Navigation=Xs,a.Navigation2=B0,a.Navigation2Off=k0,a.NavigationOff=Is,a.NavigationVertical=B0,a.NavigationVerticalOff=k0,a.NepaliRupee=Zs,a.Network=Ns,a.Newspaper=Ks,a.Nfc=Qs,a.NigerianNaira=Js,a.NonBinary=js,a.Notebook=ty,a.NotebookDot=Ys,a.NotebookPen=_s,a.NotebookTabs=xs,a.NotebookText=ay,a.NotepadText=dy,a.NotepadTextDashed=hy,a.Numbers=cy,a.Nut=py,a.NutOff=My,a.Octagon=ly,a.OctagonAlert=f,a.OctagonExclamationPoint=f,a.OctagonMinus=ey,a.OctagonPause=z0,a.OctagonX=D0,a.Omega=ny,a.Opacity=iy,a.Option=ry,a.Orbit=oy,a.Origami=vy,a.Outdent=H,a.Package=Sy,a.Package2=my,a.PackageArrowBendUpLeft=$y,a.PackageCheck=sy,a.PackageMinus=yy,a.PackageOpen=uy,a.PackagePen=Cy,a.PackagePlus=gy,a.PackageQuestionMark=Ay,a.PackageSearch=Hy,a.PackageX=Vy,a.PaintBucket=wy,a.PaintGun=Ly,a.PaintRoller=fy,a.Paintbrush=Py,a.Paintbrush2=q0,a.PaintbrushVertical=q0,a.Palette=ky,a.Palmtree=lt,a.Panda=By,a.PanelBottom=qy,a.PanelBottomClose=zy,a.PanelBottomDashed=F0,a.PanelBottomInactive=F0,a.PanelBottomOpen=Dy,a.PanelLeft=U0,a.PanelLeftClose=R0,a.PanelLeftDashed=T0,a.PanelLeftInactive=T0,a.PanelLeftOpen=b0,a.PanelLeftRightDashed=Fy,a.PanelRight=by,a.PanelRightClose=Ry,a.PanelRightDashed=O0,a.PanelRightInactive=O0,a.PanelRightOpen=Ty,a.PanelTop=Gy,a.PanelTopBottomDashed=Oy,a.PanelTopClose=Uy,a.PanelTopDashed=E0,a.PanelTopInactive=E0,a.PanelTopOpen=Ey,a.PanelsLeftBottom=Wy,a.PanelsLeftRight=e2,a.PanelsRightBottom=Iy,a.PanelsTopBottom=aa,a.PanelsTopLeft=G0,a.PaperBag=Xy,a.Paperclip=Zy,a.Parallelogram=Ny,a.Parasol=Ky,a.Parentheses=Qy,a.Park=Jy,a.ParkingCircle=y,a.ParkingCircleOff=s,a.ParkingMeter=jy,a.ParkingSquare=E,a.ParkingSquareOff=O,a.PartyPopper=Yy,a.Pause=_y,a.PauseCircle=I1,a.PauseOctagon=z0,a.PawPrint=tu,a.PcCase=xy,a.Pen=I0,a.PenBox=e,a.PenLine=W0,a.PenOff=au,a.PenSquare=e,a.PenTool=hu,a.Pencil=eu,a.PencilLine=du,a.PencilOff=cu,a.PencilRuler=Mu,a.PencilSparkles=pu,a.Pentagon=lu,a.Percent=iu,a.PercentCircle=X1,a.PercentDiamond=i2,a.PercentSquare=Ga,a.PerfumeBottle=nu,a.Person=gu,a.PersonArmsSpread=X0,a.PersonCycling=Z0,a.PersonEllipse=ru,a.PersonHeight=ou,a.PersonRunning=vu,a.PersonSitting=mu,a.PersonStanding=X0,a.PersonSwimming=$u,a.PersonWalking=uu,a.PersonWalkingCane=su,a.PersonWalkingStick=yu,a.PersonWheelchair=Cu,a.PersonWheelchairMobility=N0,a.PersonsHoldingHands=Au,a.Phi=Hu,a.PhilippinePeso=Vu,a.Phone=zu,a.PhoneCall=Su,a.PhoneForwarded=wu,a.PhoneIncoming=Lu,a.PhoneLog=fu,a.PhoneMissed=Pu,a.PhoneOff=ku,a.PhoneOutgoing=Bu,a.Pi=Du,a.PiSquare=Wa,a.Piano=qu,a.Pickaxe=Fu,a.PictureInPicture=Tu,a.PictureInPicture2=Ru,a.PieChart=f1,a.PiggyBank=bu,a.Pilcrow=Eu,a.PilcrowLeft=Uu,a.PilcrowRight=Ou,a.PilcrowSquare=Ia,a.Pill=Wu,a.PillBottle=Gu,a.Pin=Xu,a.PinOff=Iu,a.Pipette=Zu,a.Pizza=Nu,a.Plane=ju,a.PlaneLanding=Ku,a.PlaneOff=Qu,a.PlaneTakeoff=Ju,a.PlantPot=Yu,a.Play=xu,a.PlayCircle=Z1,a.PlayOff=_u,a.PlaySquare=Xa,a.PlayingCard=aC,a.PlayingCards=hC,a.PlayingCardsFan=tC,a.Plug=cC,a.Plug2=dC,a.PlugZap=K0,a.PlugZap2=K0,a.Plus=MC,a.PlusCircle=N1,a.PlusSquare=Za,a.PocketKnife=pC,a.Podcast=L0,a.Podium=eC,a.Pointer=iC,a.PointerOff=lC,a.Popcorn=nC,a.Popsicle=rC,a.PoundSterling=oC,a.Power=mC,a.PowerCircle=K1,a.PowerOff=vC,a.PowerSquare=Na,a.Presentation=$C,a.Printer=uC,a.Printer3D=Q0,a.Printer3d=Q0,a.PrinterCheck=sC,a.PrinterX=yC,a.Projector=CC,a.Proportions=gC,a.Puzzle=AC,a.Pyramid=HC,a.QrCode=VC,a.QuestionMark=SC,a.Quote=wC,a.Rabbit=LC,a.Radar=fC,a.Radiation=PC,a.Radical=kC,a.Radio=qC,a.RadioOff=BC,a.RadioReceiver=zC,a.RadioTower=DC,a.Radius=FC,a.Rainbow=RC,a.Rat=TC,a.Ratio=bC,a.Receipt=KC,a.ReceiptCent=UC,a.ReceiptEuro=OC,a.ReceiptIndianRupee=EC,a.ReceiptJapaneseYen=GC,a.ReceiptPoundSterling=WC,a.ReceiptRussianRuble=IC,a.ReceiptSwissFranc=XC,a.ReceiptText=ZC,a.ReceiptTurkishLira=NC,a.RectangleCircle=QC,a.RectangleEllipsis=J0,a.RectangleGoggles=JC,a.RectangleHorizontal=YC,a.RectangleHorizontalPlay=j0,a.RectangleHorizontalPlus=jC,a.RectangleLandscapePlay=j0,a.RectangleVertical=xC,a.RectangleVerticalArrowDown=_C,a.Recycle=ag,a.Redo=dg,a.Redo2=tg,a.RedoDot=hg,a.RefreshCcw=Mg,a.RefreshCcwDot=cg,a.RefreshCw=eg,a.RefreshCwOff=pg,a.Refrigerator=lg,a.Regex=ig,a.RemoveFormatting=ng,a.Repeat=mg,a.Repeat1=rg,a.Repeat2=og,a.RepeatOff=vg,a.Replace=sg,a.ReplaceAll=$g,a.Reply=ug,a.ReplyAll=yg,a.Rewind=Cg,a.Ribbon=gg,a.Road=Ag,a.RobotArm=Hg,a.RobotVacuum=Vg,a.Rocket=Sg,a.RockingChair=wg,a.RollerCoaster=Lg,a.Rose=fg,a.Rotate3D=Y0,a.Rotate3d=Y0,a.RotateCcw=Bg,a.RotateCcwClock=_0,a.RotateCcwKey=Pg,a.RotateCcwSquare=kg,a.RotateCw=Fg,a.RotateCwClock=Dg,a.RotateCwFadingClock=zg,a.RotateCwSquare=qg,a.Route=Ug,a.RouteArrowRight=Rg,a.RouteOff=Tg,a.Router=bg,a.Rows=x0,a.Rows2=x0,a.Rows2PlusBottom=Og,a.Rows2PlusTop=Eg,a.Rows3=aa,a.Rows4=Gg,a.Rss=Wg,a.RugbyBall=Ig,a.Ruler=Xg,a.RulerDimensionLine=Kg,a.RussianRuble=Zg,a.Sailboat=Ng,a.Salad=Qg,a.Sandwich=Jg,a.Satellite=Yg,a.SatelliteDish=jg,a.SaudiRiyal=_g,a.Save=cA,a.SaveAll=xg,a.SaveCheck=hA,a.SaveOff=aA,a.SavePen=tA,a.SavePlus=dA,a.Scale=MA,a.Scale3D=ta,a.Scale3d=ta,a.Scaling=pA,a.Scan=yA,a.ScanBarcode=lA,a.ScanBox=eA,a.ScanEye=iA,a.ScanFace=nA,a.ScanHeart=rA,a.ScanLine=oA,a.ScanQrCode=vA,a.ScanSearch=mA,a.ScanSquare=$A,a.ScanText=sA,a.ScatterChart=P1,a.School=uA,a.School2=nt,a.Scissors=gA,a.ScissorsLineDashed=CA,a.ScissorsSquare=Ka,a.ScissorsSquareDashedBottom=Aa,a.Scooter=AA,a.ScratchBlocks=HA,a.ScreenShare=SA,a.ScreenShareOff=VA,a.Screw=wA,a.Screwdriver=LA,a.Scroll=PA,a.ScrollText=fA,a.Search=RA,a.SearchAlert=ha,a.SearchCheck=kA,a.SearchCode=BA,a.SearchExclamationPoint=ha,a.SearchPlus=zA,a.SearchSlash=DA,a.SearchSparkles=qA,a.SearchX=FA,a.Section=bA,a.Send=UA,a.SendHorizonal=da,a.SendHorizontal=da,a.SendToBack=TA,a.SeparatorHorizontal=OA,a.SeparatorVertical=EA,a.Server=NA,a.ServerCog=GA,a.ServerCrash=WA,a.ServerNas=IA,a.ServerOff=XA,a.ServerPlus=ZA,a.Settings=QA,a.Settings2=KA,a.Shapes=JA,a.Share=YA,a.Share2=jA,a.Sheet=_A,a.Shell=xA,a.ShelvingUnit=aH,a.Shield=$H,a.ShieldAlert=ca,a.ShieldArrowRightEnter=tH,a.ShieldBan=hH,a.ShieldCheck=dH,a.ShieldClose=pa,a.ShieldCog=MH,a.ShieldCogCorner=cH,a.ShieldEllipsis=pH,a.ShieldExclamationPoint=ca,a.ShieldHalf=eH,a.ShieldHouse=iH,a.ShieldKeyhole=lH,a.ShieldLock=nH,a.ShieldMinus=rH,a.ShieldOff=oH,a.ShieldPlus=vH,a.ShieldQuestion=Ma,a.ShieldQuestionMark=Ma,a.ShieldUser=mH,a.ShieldX=pa,a.Ship=uH,a.ShipCargo=sH,a.ShipWheel=yH,a.Shirt=CH,a.ShoppingBag=gH,a.ShoppingBasket=AH,a.ShoppingCart=SH,a.ShoppingCartMinus=HH,a.ShoppingCartPlus=VH,a.Shovel=wH,a.ShowerHead=LH,a.Shredder=PH,a.Shrimp=kH,a.ShrimpOff=fH,a.Shrink=BH,a.Shrub=zH,a.Shuffle=DH,a.Shuttlecock=qH,a.Sidebar=U0,a.SidebarClose=R0,a.SidebarOpen=b0,a.Sigma=FH,a.SigmaSquare=Qa,a.Signal=OH,a.SignalHigh=RH,a.SignalLow=TH,a.SignalMedium=bH,a.SignalZero=UH,a.Signature=EH,a.Signpost=WH,a.SignpostBig=GH,a.Siren=XH,a.SirenOff=IH,a.SixteenthNotes=ea,a.SkipBack=ZH,a.SkipForward=NH,a.Skull=KH,a.Slash=QH,a.SlashSquare=Ja,a.Slice=JH,a.Sliders=la,a.SlidersHorizontal=jH,a.SlidersVertical=la,a.Smartphone=aV,a.SmartphoneCharging=YH,a.SmartphoneNfc=_H,a.SmartphoneUserRound=xH,a.Smile=A2,a.SmilePlus=g2,a.Snail=tV,a.Snowflake=hV,a.SoapDispenserDroplet=dV,a.Sofa=cV,a.SolarPanel=MV,a.SortAsc=Y,a.SortDesc=Q,a.Soup=pV,a.Space=eV,a.Spade=lV,a.Sparkle=iV,a.Sparkles=ia,a.Speaker=nV,a.Speech=rV,a.SpellCheck=vV,a.SpellCheck2=oV,a.Spline=mV,a.SplinePointer=yV,a.Split=$V,a.SplitSquareHorizontal=R,a.SplitSquareVertical=F,a.Spool=sV,a.SportShoe=uV,a.Spotlight=CV,a.SprayCan=gV,a.Sprout=AV,a.Square=NS,a.SquareActivity=na,a.SquareArrowDown=va,a.SquareArrowDownEnter=HV,a.SquareArrowDownExit=VV,a.SquareArrowDownLeft=ra,a.SquareArrowDownLeftEnter=SV,a.SquareArrowDownLeftExit=P,a.SquareArrowDownRight=oa,a.SquareArrowDownRightEnter=wV,a.SquareArrowDownRightExit=k,a.SquareArrowLeft=ma,a.SquareArrowLeftEnter=LV,a.SquareArrowLeftExit=fV,a.SquareArrowOutDownLeft=P,a.SquareArrowOutDownRight=k,a.SquareArrowOutUpLeft=B,a.SquareArrowOutUpRight=z,a.SquareArrowRight=$a,a.SquareArrowRightEnter=PV,a.SquareArrowRightExit=kV,a.SquareArrowUp=ua,a.SquareArrowUpEnter=BV,a.SquareArrowUpExit=zV,a.SquareArrowUpLeft=sa,a.SquareArrowUpLeftEnter=DV,a.SquareArrowUpLeftExit=B,a.SquareArrowUpRight=ya,a.SquareArrowUpRightEnter=qV,a.SquareArrowUpRightExit=z,a.SquareAsterisk=Ca,a.SquareAxisDashedHorizontal=D,a.SquareAxisDashedVertical=q,a.SquareAxisHorizontal=F,a.SquareAxisVertical=R,a.SquareBookmark=ga,a.SquareBottomDashedScissors=Aa,a.SquareCenterlineDashedHorizontal=q,a.SquareCenterlineDashedVertical=D,a.SquareChartGantt=T,a.SquareCheck=Va,a.SquareCheckBig=Ha,a.SquareChevronDown=Sa,a.SquareChevronLeft=wa,a.SquareChevronRight=La,a.SquareChevronUp=fa,a.SquareChevronsDown=FV,a.SquareChevronsLeft=RV,a.SquareChevronsRight=TV,a.SquareChevronsUp=bV,a.SquareCode=Pa,a.SquareDashed=za,a.SquareDashedBottom=OV,a.SquareDashedBottomCode=UV,a.SquareDashedKanban=ka,a.SquareDashedMousePointer=Ba,a.SquareDashedPlus=EV,a.SquareDashedSearch=GV,a.SquareDashedText=b,a.SquareDashedTopSolid=WV,a.SquareDashedX=XV,a.SquareDashedXCorner=IV,a.SquareDimensions=ZV,a.SquareDivide=Da,a.SquareDot=qa,a.SquareEqual=Fa,a.SquareExclamationPoint=NV,a.SquareFunction=Ra,a.SquareGanttChart=T,a.SquareKanban=Ta,a.SquareKanbanPlus=KV,a.SquareLetterA=QV,a.SquareLetterB=JV,a.SquareLetterC=jV,a.SquareLetterD=YV,a.SquareLetterE=_V,a.SquareLetterF=xV,a.SquareLetterG=aS,a.SquareLetterH=tS,a.SquareLetterI=hS,a.SquareLetterJ=dS,a.SquareLetterK=cS,a.SquareLetterL=MS,a.SquareLetterM=U,a.SquareLetterN=pS,a.SquareLetterO=eS,a.SquareLetterP=E,a.SquareLetterPOff=O,a.SquareLetterQ=lS,a.SquareLetterR=rS,a.SquareLetterS=iS,a.SquareLetterT=nS,a.SquareLetterU=oS,a.SquareLetterV=vS,a.SquareLetterW=mS,a.SquareLetterX=$S,a.SquareLetterY=sS,a.SquareLetterZ=yS,a.SquareLibrary=ba,a.SquareList=uS,a.SquareM=U,a.SquareMenu=Ua,a.SquareMinus=Oa,a.SquareMousePointer=Ea,a.SquareOff=CS,a.SquarePadding=LS,a.SquarePaddingBottom=gS,a.SquarePaddingHorizontal=AS,a.SquarePaddingLeft=HS,a.SquarePaddingRight=VS,a.SquarePaddingTop=SS,a.SquarePaddingVertical=wS,a.SquareParking=E,a.SquareParkingOff=O,a.SquarePause=fS,a.SquarePen=e,a.SquarePercent=Ga,a.SquarePi=Wa,a.SquarePilcrow=Ia,a.SquarePlay=Xa,a.SquarePlus=Za,a.SquarePlusCorner=PS,a.SquarePower=Na,a.SquareRadical=kS,a.SquareRoundCorner=BS,a.SquareScissors=Ka,a.SquareSigma=Qa,a.SquareSlash=Ja,a.SquareSparkles=zS,a.SquareSplitHorizontal=R,a.SquareSplitVertical=F,a.SquareSquare=DS,a.SquareStack=qS,a.SquareStar=FS,a.SquareStop=RS,a.SquareTerminal=ja,a.SquareText=ZS,a.SquareTextAlignBottomCenter=TS,a.SquareTextAlignBottomLeft=bS,a.SquareTextAlignBottomRight=US,a.SquareTextAlignMiddleCenter=OS,a.SquareTextAlignMiddleLeft=ES,a.SquareTextAlignMiddleRight=GS,a.SquareTextAlignTopCenter=WS,a.SquareTextAlignTopLeft=IS,a.SquareTextAlignTopRight=XS,a.SquareUser=_a,a.SquareUserRound=Ya,a.SquareX=xa,a.SquaresExclude=KS,a.SquaresIntersect=QS,a.SquaresSubtract=JS,a.SquaresUnite=jS,a.Squircle=_S,a.SquircleDashed=YS,a.Squirrel=xS,a.StairsArrowDownLeft=aw,a.StairsArrowUpRight=tw,a.Stamp=hw,a.Star=iw,a.StarCheck=dw,a.StarHalf=cw,a.StarMinus=Mw,a.StarOff=pw,a.StarPlus=ew,a.StarX=lw,a.Stars=ia,a.SteeringWheel=nw,a.StepBack=rw,a.StepForward=ow,a.Stethoscope=vw,a.Sticker=mw,a.StickyNote=gw,a.StickyNoteCheck=$w,a.StickyNoteMinus=sw,a.StickyNoteOff=yw,a.StickyNotePlus=uw,a.StickyNoteX=Cw,a.StickyNotes=Aw,a.Stone=Hw,a.StopCircle=J1,a.Store=Vw,a.StretchHorizontal=Sw,a.StretchVertical=ww,a.Strikethrough=Lw,a.StrokeLineCapButt=fw,a.StrokeLineCapRound=Pw,a.StrokeLineCapSquare=kw,a.StrokeLineJoinBevel=Bw,a.StrokeLineJoinMiter=zw,a.StrokeLineJoinRound=Dw,a.StrokeWidth=qw,a.Subscript=Fw,a.Subtitles=$1,a.Summary=Rw,a.Sun=Ew,a.SunDim=Tw,a.SunMedium=bw,a.SunMoon=Uw,a.SunSnow=Ow,a.Sunrise=Gw,a.Sunset=Ww,a.Superscript=Iw,a.SwatchBook=Zw,a.SwissFranc=Xw,a.SwitchCamera=Nw,a.Sword=Kw,a.Swords=Qw,a.Syringe=Jw,a.Table=ML,a.Table2=jw,a.TableCellsMerge=Yw,a.TableCellsSplit=_w,a.TableColumnsSplit=xw,a.TableConfig=C,a.TableDictionary=aL,a.TableOfContents=tL,a.TableProperties=hL,a.TableRowsSplit=dL,a.TableTennis=cL,a.Tablet=eL,a.TabletSmartphone=pL,a.Tablets=lL,a.Tag=oL,a.TagCog=iL,a.TagPlus=nL,a.TagX=rL,a.Tags=mL,a.Tally1=vL,a.Tally2=$L,a.Tally3=sL,a.Tally4=yL,a.Tally5=gL,a.Tangent=uL,a.Target=CL,a.Telescope=AL,a.TennisBall=HL,a.Tent=VL,a.TentTree=SL,a.Terminal=wL,a.TerminalSquare=ja,a.TestTube=LL,a.TestTube2=at,a.TestTubeDiagonal=at,a.TestTubes=fL,a.Text=G,a.TextAlignCenter=tt,a.TextAlignEnd=ht,a.TextAlignJustify=dt,a.TextAlignJustifyCenter=PL,a.TextAlignJustifyEnd=kL,a.TextAlignJustifyStart=BL,a.TextAlignStart=G,a.TextCursor=DL,a.TextCursorInput=zL,a.TextInitial=ct,a.TextPen=qL,a.TextQuote=FL,a.TextSearch=RL,a.TextSelect=b,a.TextSelection=b,a.TextWrap=Mt,a.Theater=TL,a.Thermometer=OL,a.ThermometerSnowflake=bL,a.ThermometerSun=UL,a.ThumbsDown=EL,a.ThumbsUp=GL,a.TicTacToe=IL,a.Ticket=JL,a.TicketCheck=WL,a.TicketMinus=XL,a.TicketPercent=ZL,a.TicketPlus=NL,a.TicketSlash=KL,a.TicketX=QL,a.Tickets=YL,a.TicketsPlane=jL,a.Timeline=_L,a.Timer=af,a.TimerOff=xL,a.TimerReset=hf,a.ToggleLeft=tf,a.ToggleRight=df,a.Toilet=cf,a.Tombstone=Mf,a.ToolCase=lf,a.Toolbox=nf,a.Toothbrush=ef,a.ToothbrushSparkles=pf,a.Tornado=rf,a.Torus=of,a.Touchpad=mf,a.TouchpadOff=vf,a.TowelRack=$f,a.TowerControl=sf,a.ToyBrick=uf,a.Tractor=yf,a.TrafficCone=Cf,a.Trailer=gf,a.Train=pt,a.TrainFront=Hf,a.TrainFrontTunnel=Af,a.TrainHighSpeed=Vf,a.TrainTrack=Sf,a.TramFront=pt,a.Transgender=Lf,a.Trash=et,a.Trash2=et,a.TrashLeaf=wf,a.TrashOff=ff,a.TreeDeciduous=Pf,a.TreePalm=lt,a.TreePine=kf,a.Trees=Bf,a.TrendingDown=zf,a.TrendingUp=qf,a.TrendingUpDown=Df,a.Triangle=Tf,a.TriangleAlert=W,a.TriangleDashed=Ff,a.TriangleExclamationPoint=W,a.TriangleRight=Rf,a.TrianglesCenterlineDashedHorizontal=i,a.TrianglesCenterlineDashedVertical=n,a.Trophy=bf,a.Trowel=Uf,a.Truck=Ef,a.TruckElectric=Of,a.TubeLotion=Gf,a.TurkishLira=Wf,a.Turntable=If,a.Turtle=Xf,a.Tv=Nf,a.Tv2=it,a.TvMinimal=it,a.TvMinimalPlay=Zf,a.Type=Qf,a.TypeOutline=Kf,a.Umbrella=jf,a.UmbrellaOff=Jf,a.Underline=Yf,a.Undo=aP,a.Undo2=_f,a.UndoDot=xf,a.UnfoldHorizontal=a1,a.UnfoldVertical=x,a.Ungroup=tP,a.University=nt,a.Unlink=s0,a.Unlink2=y0,a.Unlock=H0,a.UnlockKeyhole=A0,a.Unplug=hP,a.Upload=dP,a.UploadCloud=c2,a.Usb=MP,a.UsbCPort=cP,a.User=DP,a.User2=st,a.UserCheck=pP,a.UserCheck2=rt,a.UserCircle=Y1,a.UserCircle2=j1,a.UserClock=eP,a.UserCog=lP,a.UserCog2=ot,a.UserExclamationPoint=iP,a.UserGroup=nP,a.UserKey=rP,a.UserLock=oP,a.UserMinus=vP,a.UserMinus2=vt,a.UserPen=sP,a.UserPlus=mP,a.UserPlus2=mt,a.UserQuestionMark=$P,a.UserRound=st,a.UserRoundArrowLeft=yP,a.UserRoundCheck=rt,a.UserRoundClock=uP,a.UserRoundCog=ot,a.UserRoundExclamationPoint=CP,a.UserRoundGroup=gP,a.UserRoundKey=AP,a.UserRoundMinus=vt,a.UserRoundPen=HP,a.UserRoundPlus=mt,a.UserRoundQuestionMark=VP,a.UserRoundSearch=SP,a.UserRoundShield=wP,a.UserRoundStar=LP,a.UserRoundStethoscope=fP,a.UserRoundX=$t,a.UserSearch=PP,a.UserShield=kP,a.UserSquare=_a,a.UserSquare2=Ya,a.UserStar=BP,a.UserX=zP,a.UserX2=$t,a.Users=RP,a.Users2=yt,a.UsersCollaboration=qP,a.UsersRound=yt,a.UsersRoundCollaboration=FP,a.Utensils=Ct,a.UtensilsCrossed=ut,a.UtilityPole=TP,a.Van=bP,a.Variable=UP,a.Vault=OP,a.VectorPolygon=EP,a.VectorSquare=GP,a.Vegan=WP,a.VenetianMask=IP,a.Venus=ZP,a.VenusAndMars=XP,a.Verified=c1,a.Vibrate=KP,a.VibrateOff=NP,a.Video=JP,a.VideoOff=QP,a.Videotape=jP,a.View=YP,a.Virus=xP,a.VirusOff=_P,a.Voicemail=ak,a.Volcano=tk,a.Volleyball=hk,a.Volume=ek,a.Volume1=dk,a.Volume2=ck,a.VolumeOff=Mk,a.VolumeX=pk,a.Vote=lk,a.Wallet=nk,a.Wallet2=gt,a.WalletCards=ik,a.WalletMinimal=gt,a.Wallpaper=rk,a.Wand=ok,a.Wand2=At,a.WandSparkles=At,a.Wardrobe=vk,a.Warehouse=$k,a.WarehouseWaves=mk,a.WashingMachine=sk,a.Watch=yk,a.Waves=Ht,a.WavesArrowDown=uk,a.WavesArrowUp=Ck,a.WavesHorizontal=Ht,a.WavesLadder=gk,a.WavesVertical=Ak,a.Waypoints=Hk,a.Webcam=Sk,a.WebcamOff=Vk,a.Webhook=Lk,a.WebhookOff=wk,a.Weight=Pk,a.WeightTilde=fk,a.Wheat=Bk,a.WheatOff=kk,a.Whistle=zk,a.WholeWord=Dk,a.Wifi=Gk,a.WifiCog=qk,a.WifiHigh=Fk,a.WifiLock=Rk,a.WifiLow=Tk,a.WifiOff=bk,a.WifiPen=Uk,a.WifiSync=Ok,a.WifiZero=Ek,a.Wind=Xk,a.WindArrowDown=Wk,a.WindArrowUp=Ik,a.Wine=Nk,a.WineOff=Zk,a.Workflow=Jk,a.Worm=Kk,a.WrapText=Mt,a.Wrench=jk,a.WrenchOff=Qk,a.X=_k,a.XCircle=_1,a.XLineTop=Yk,a.XOctagon=D0,a.XSquare=xa,a.Zap=aB,a.ZapOff=xk,a.ZodiacAquarius=tB,a.ZodiacAries=hB,a.ZodiacCancer=dB,a.ZodiacCapricorn=cB,a.ZodiacGemini=MB,a.ZodiacLeo=pB,a.ZodiacLibra=eB,a.ZodiacOphiuchus=lB,a.ZodiacPisces=iB,a.ZodiacSagittarius=vB,a.ZodiacScorpio=nB,a.ZodiacTaurus=rB,a.ZodiacVirgo=oB,a.ZoomIn=mB,a.ZoomOut=$B,a.createElement=Lt,a.createIcons=yB,a.icons=sB}));
 //# sourceMappingURL=lucide.min.js.map
 
-</script><script>const branches = ["Head Office", "Maharajgunj Branch", "Lakeside Branch"],
+</script><script>const branches = [
+    "Head Office",
+    "Maharajgunj Branch",
+    "Lakeside Branch",
+    "Bhaktapur Branch",
+    "Biratnagar Branch",
+    "Butwal Branch",
+    "Bharatpur Branch",
+    "Patan Branch",
+    "Birtamod Branch",
+  ],
   [H, M, L] = branches,
   names = [
     "Ram Bahadur Thapa",
@@ -1777,11 +1864,17 @@ lucide.createIcons({icons});\``);if(typeof d>"u")throw new Error("`createIcons()
     "Krishna Tamang",
     "Anita Shah",
     "Nisha Rai",
+    "Asha Maharjan",
+    "Kiran Karki",
+    "Puja Gurung",
+    "Ramesh Lama",
+    "Nabin Shakya",
+    "Sunita Limbu",
   ],
   users = names.map((name, i) => ({
     name,
     role: i === 4 ? "Admin" : i === 5 ? "Procurement Officer" : "Driver",
-    branch: [M, L][i] || H,
+    branch: i >= 6 ? branches[i - 3] : [M, L][i] || H,
     email: i === 4 ? "admin@kumari.example" : "pilot" + i + "@kumari.example",
   }));
 const opts = (s) => s.split("|"),
@@ -1823,6 +1916,7 @@ const schema = {
     registrationExpiry: "date",
   },
   Drivers: {
+    employeeId: "text",
     name: "text",
     phone: "tel",
     branch: branches,
@@ -1936,7 +2030,6 @@ const schema = {
     seal: "text",
     escortPresent: "check",
     routeApproved: "check",
-    phoneCharged: "check",
   },
   End: { endOdometer: "#", photo: "photo" },
   Incident: { incidentNotes: "text" },
@@ -1955,7 +2048,7 @@ const day = 86400000,
   nepalTime = () => Date.now() + 345 * 60000,
   stamp = (d) => iso(nepalTime() - d * day),
   dt = (d) => stamp(d).slice(0, 10),
-  time = (s) => Date.parse(s + "Z"),
+  time = (s) => Date.parse(s + (s?.length === 10 ? "T00:00:00Z" : "Z")),
   now = () => stamp(0),
   today = (db) => now(db).slice(0, 10);
 function seed() {
@@ -2176,7 +2269,6 @@ function seed() {
     seal: "SE-12",
     escortPresent: true,
     routeApproved: true,
-    phoneCharged: true,
   });
   db.Trips.push({
     date: db.Movements[1].actualDeparture.slice(0, 10),
@@ -2209,8 +2301,302 @@ function seed() {
   });
   for (let a of Object.values(db))
     if (Array.isArray(a)) a.forEach((x, i) => (x.id = i + 1));
+  return expandPilot(db);
+}
+function expandPilot(db) {
+  if (db.expandedPilot) return db;
+  const add = (key, record) => {
+    record.id = db[key].length + 1;
+    db[key].push(record);
+    return record;
+  };
+  function assignId(driver) {
+    if (driver.employeeId) return;
+    let n = 1000 + driver.id;
+    while (db.Drivers.some((d) => d.employeeId === "EMP-" + n)) n++;
+    driver.employeeId = "EMP-" + n;
+  }
+  db.Drivers.forEach(assignId);
+  for (const movement of db.Movements) delete movement.phoneCharged;
+  const extra = [
+    [
+      "BA 24 CHA 8101",
+      "Tata Nexon",
+      "SUV",
+      "Petrol",
+      "Valley Auto Care",
+      "Garage or workshop",
+      "Brake service",
+      6400,
+    ],
+    [
+      "KO 4 CHA 8102",
+      "Isuzu D-Max",
+      "Pickup",
+      "Diesel",
+      "Koshi Fuel Point",
+      "Fuel station",
+      "Bulk fuel",
+      15000,
+    ],
+    [
+      "LU 5 CHA 8103",
+      "Suzuki Dzire",
+      "Car",
+      "Petrol",
+      "Lumbini Wheels",
+      "Tire shop",
+      "Rear tires",
+      12400,
+    ],
+    [
+      "NA 6 CHA 8104",
+      "Toyota Innova",
+      "Van",
+      "Diesel",
+      "Narayani Parts",
+      "Spare parts",
+      "Alternator",
+      9200,
+    ],
+    [
+      "BA 25 CHA 8105",
+      "Honda City",
+      "Car",
+      "Petrol",
+      "Patan Paper House",
+      "Office supplies",
+      "Printer paper",
+      3600,
+    ],
+    [
+      "ME 3 CHA 8106",
+      "Mahindra Bolero",
+      "Pickup",
+      "Diesel",
+      "Eastern Motors",
+      "Garage or workshop",
+      "Routine service",
+      5200,
+    ],
+  ];
+  extra.forEach(
+    ([plate, model, type, fuel, supplier, kind, item, estimate], i) => {
+      const { name, branch } = users[i + 6];
+      if (
+        db.Drivers.some((d) => d.name === name) ||
+        db.Vehicles.some((v) => v.plate === plate)
+      )
+        return;
+      const d = add("Drivers", {
+        name,
+        branch,
+        phone: "980000210" + i,
+        locationType: "Branch",
+        defaultVehicle: plate,
+        license: "SIM-430" + i,
+        licenseExpiry: dt(-35 - i * 25),
+        employment: "Active",
+        authorized: i % 2 ? "No" : "Yes",
+        status: "Idle",
+      });
+      assignId(d);
+      const v = add("Vehicles", {
+        plate,
+        model,
+        type,
+        fuel,
+        year: 2020 + i,
+        branch,
+        locationType: "Branch",
+        assignedDriver: name,
+        odometer: 14300 + i * 2720,
+        status: "Idle",
+        serviceDate: dt(-14 - i * 9),
+        serviceKm: 15800 + i * 2720,
+        insuranceExpiry: dt(-19 - i * 22),
+        registrationExpiry: dt(-60 - i * 6),
+      });
+      if (!db.Suppliers.some((s) => s.name === supplier))
+        add("Suppliers", {
+          name: supplier,
+          type: kind,
+          contact: [
+            "Maya Rana",
+            "Ravi Das",
+            "Anil Thapa",
+            "Ritu Rai",
+            "Sita Joshi",
+            "Dev Limbu",
+          ][i],
+          phone: "981000230" + i,
+          email: "supplier" + i + "@example.com",
+          location: branch,
+          taxNumber: "SIM-410" + i,
+          approved: "Yes",
+          status: "Active",
+          notes: "",
+        });
+      for (let j = 0; j < 10; j++) {
+        const date = dt(10 - j),
+          start = date + "T" + (j % 2 ? "13" : "09") + ":00:00",
+          minutes = 55 + 3 * i + j * 2,
+          end = iso(time(start) + minutes * 60000),
+          distance = 29 + i * 4 + j * 2;
+        const site = branch.replace(" Branch", " Service Centre");
+        const trip = add("Trips", {
+          date,
+          vehicle: plate,
+          driver: name,
+          branch,
+          category: "Regular",
+          preTrip: true,
+          start,
+          end,
+          startOdometer: v.odometer,
+          endOdometer: v.odometer + distance,
+          distance,
+          minutes,
+          from: j % 2 ? site : branch,
+          to: j % 2 ? branch : site,
+          purpose: purposes[[0, 3, 4, 5][j % 4]],
+          status: "Closed",
+        });
+        v.odometer += distance;
+        v.lastChange = end;
+        for (const [timestamp, oldStatus, newStatus] of [
+          [start, "Idle", "Driving"],
+          [end, "Driving", "Idle"],
+        ])
+          add("StatusLog", {
+            timestamp,
+            driver: name,
+            vehicle: plate,
+            trip: trip.id,
+            oldStatus,
+            newStatus,
+          });
+        if ([0, 5, 9].includes(j)) {
+          const liters = 14 + i + (j === 5 ? 3 : 0);
+          add("Fuel", {
+            date: end,
+            vehicle: plate,
+            driver: name,
+            odometer: v.odometer,
+            liters,
+            pricePerLiter: 200,
+            total: liters * 200,
+            supplier: firms[i % 2],
+            fuel,
+            fullTank: "Yes",
+          });
+        }
+      }
+      add("Maintenance", {
+        vehicle: plate,
+        date: dt(6),
+        type: "Inspection",
+        odometer: v.odometer - (215 + 20 * i),
+        description: "Brake and fluid inspection",
+        cost: 1500 + i * 250,
+        supplier: firms[2 + (i % 2)],
+        downtimeDays: 0,
+        nextDate: v.serviceDate,
+        nextKm: v.serviceKm,
+      });
+      if (i % 2 === 0)
+        add("Tickets", {
+          date: dt(3 + i),
+          time: "11:10",
+          vehicle: plate,
+          driver: name,
+          location: branch,
+          type: violations[i],
+          fine: 500 + i * 250,
+          status: "Unpaid",
+        });
+      if (i % 2)
+        add("Issues", {
+          date: stamp(2),
+          vehicle: plate,
+          driver: name,
+          type: issues[i + 1],
+          safe: "Yes",
+          urgency: "Medium",
+          status: i === 1 ? "In Progress" : "Open",
+          resolvedDate: "",
+        });
+      const approval = i === 5 ? "Pending" : "Approved";
+      const req = add("Requests", {
+        date: stamp(7),
+        branch,
+        vehicle: plate,
+        category: [
+          "Repair or service",
+          "Bulk fuel",
+          "Tires",
+          "Spare parts",
+          "Office supplies",
+          "Repair or service",
+        ][i],
+        item,
+        quantity: 1,
+        estimate,
+        preferredSupplier: supplier,
+        urgency: i === 5 ? "Urgent" : "Normal",
+        reason: "Branch fleet operations",
+        requestedBy: names[5],
+        approval,
+        ...(i === 5 ? {} : { approvedBy: names[4], approvalDate: stamp(6) }),
+      });
+      if (i < 4)
+        add("Orders", {
+          date: dt(5),
+          request: String(req.id),
+          supplier,
+          vehicle: plate,
+          branch,
+          item,
+          quantity: 1,
+          unitPrice: estimate,
+          total: estimate,
+          approvalRequired: estimate > db.Settings[0].threshold,
+          status: i < 2 ? "Delivered" : "Ordered",
+          expectedDate: dt([3, 3, 1, -2][i]),
+          ...(i < 2
+            ? {
+                actualDate: dt(3 - i),
+                receivedBy: name,
+                invoiceNumber: "SIM-INV-4" + i,
+                onTime: i === 0,
+              }
+            : {}),
+        });
+      if (d.authorized === "Yes")
+        add("Movements", {
+          date: stamp(1),
+          branch,
+          from: branch,
+          to: H,
+          type: "Cash",
+          reference: "SM-BR-" + i,
+          valueBand: "Low",
+          plannedDeparture: stamp(-1 / 24).slice(0, 16),
+          plannedArrival: stamp(-3 / 24).slice(0, 16),
+          escorts: "Pilot escort " + (10 + i),
+          requestedBy: names[5],
+          approval: "Approved",
+          approvedBy: names[4],
+          approvalDate: stamp(0.5),
+          status: "Scheduled",
+          incident: false,
+        });
+    },
+  );
+  db.expandedPilot = true;
   return db;
 }
+
 function context(db, u) {
   let d = db.Drivers.find((x) => x.name === u.name),
     t = db.Trips.find((x) => x.driver === u.name && x.status === "Open"),
@@ -2561,6 +2947,15 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
     });
   }
   if (k === "Vehicles" || k === "Drivers") {
+    if (k === "Drivers") {
+      r.employeeId = r.employeeId.toUpperCase();
+      check(
+        !db.Drivers.some(
+          (x) => x !== row && x.employeeId.toUpperCase() === r.employeeId,
+        ),
+        "Employee ID already in use",
+      );
+    }
     let field = k === "Vehicles" ? "plate" : "name";
     check(!row || row[field] === r[field], "Identifier is fixed");
     check(
@@ -2593,7 +2988,8 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
   if (row) Object.assign(row, r);
   else add(k, r);
 }
-if (typeof module !== "undefined") module.exports = { users, seed, view, save };
+if (typeof module !== "undefined")
+  module.exports = { users, seed, view, save, expandPilot };
 
 </script><script>const $ = (s) => document.querySelector(s),
   main = $("main"),
@@ -2626,6 +3022,7 @@ let db,
   filter = "",
   timer;
 const labels = {
+  employeeId: "Employee ID",
   plate: "Plate number",
   model: "Make / model",
   safe: "Safe to drive?",
@@ -2665,7 +3062,7 @@ function toast(s) {
 }
 async function api(q = {}) {
   if (true) {
-    let all = JSON.parse(localStorage.pilot || "null") || seed();
+    let all = expandPilot(JSON.parse(localStorage.pilot || "null") || seed());
     if (q.logout) {
       sessionStorage.clear();
       return;
@@ -2792,7 +3189,7 @@ const heading = (k) => headings[k] || k,
 function go(k) {
   if (!u) return;
   page = k === "Home" && !driver() ? (admin() ? "Live" : "Orders") : k;
-  branch = filter = from = to = "";
+  branch = filter = from = to = supplierFilter = "";
   render();
   scrollTo(0, 0);
 }
@@ -2811,7 +3208,7 @@ const pill = (s) =>
   `<span class="pill ${["Incident", "Overdue", "Critical", "Rejected", "Expired", "Unpaid"].includes(s) ? "red" : ["Driving", "In Transit", "Ordered"].includes(s) ? "blue" : ["Idle", "Delivered", "Approved", "Paid", "Resolved", "Closed"].includes(s) ? "green" : "amber"}">${esc(s)}</span>`;
 function home() {
   let { d, v, t, m } = context(db, u);
-  return `<h2>Hello, ${esc(d.name.split(" ")[0])}</h2><p>${d.branch}</p><div class="vehicle"><div>${pill(d.status)}<h2>${esc(v.model)}</h2><b>${esc(v.plate)}</b><p>${fmt(v.odometer)} km · ${v.fuel}</p></div></div>
+  return `<h2>Hello, ${esc(d.name.split(" ")[0])}</h2><p>${d.branch} · Employee ID ${esc(d.employeeId)}</p><div class="vehicle"><div>${pill(d.status)}<h2>${esc(v.model)}</h2><b>${esc(v.plate)}</b><p>${fmt(v.odometer)} km · ${v.fuel}</p></div></div>
 ${t ? `<div class="card"><b>${esc(t.from)} → ${esc(t.to)}</b><p>${t.purpose} · Started ${t.start.slice(11, 16)} · ${fmt(t.startOdometer)} km</p></div>` : ""}
 ${m ? `<div class="card">${pill(state(db, m))} ${esc(m.reference)} <div class="row">${!t ? button("Confirm handover", "openForm('Confirm')", "check") : ""}${button("Incident", "openForm('Incident')", "siren", "soft")}</div></div>` : ""}
 <div class="actions">${[t ? "End" : "Start", "Fuel", "Problem", "Ticket"].map((k, i) => button([t ? "End trip" : "Start trip", "Add fuel", "Report a problem", "Add traffic ticket"][i], "openForm('" + k + "')", ["route", "fuel", "triangle-alert", "ticket"][i], i ? "action" : "action primary")).join("")}</div><h3>Recent trips</h3>${cards("Trips", db.Trips.slice(-3).reverse())}`;
@@ -2826,7 +3223,16 @@ function choose(arr, value) {
 }
 function refreshContent() {
   let k = page,
-    branchable = ["Live", "Alerts", "Dashboard", "Movements"].includes(k),
+    branchable = [
+      "Live",
+      "Alerts",
+      "Dashboard",
+      "Movements",
+      "Orders",
+      "Requests",
+      "Drivers",
+      "Vehicles",
+    ].includes(k),
     create =
       !driver() && schema[k] && !["Issues", "Tickets", "Settings"].includes(k);
   $("#body").innerHTML =
@@ -2834,6 +3240,15 @@ function refreshContent() {
       ? home()
       : `<div class="bar page-head"><div class="page-title"><span class="eyebrow">FLEET OPERATIONS</span><h2>${heading(k)}</h2><p>${pageDescriptions[k] || "Manage this area of the fleet workspace."}</p></div>${create ? button("New " + singular(k), "openForm('" + k + "')", "plus") : ""}</div>
 <div class="filters">${branchable ? `<select aria-label="Branch" onchange="branch=this.value;refreshContent()"><option value="">All branches</option>${choose(branches, branch)}</select>` : ""}
+${
+  k === "Orders"
+    ? `<select aria-label="Supplier" onchange="supplierFilter=this.value;refreshContent()"><option value="">All suppliers</option>${choose(
+        db.Suppliers.map((x) => x.name),
+        supplierFilter,
+      )}</select><select aria-label="Order status" onchange="filter=this.value;refreshContent()"><option value="">All statuses</option>${choose(["Ordered", "Overdue", "Delivered", "Cancelled"], filter)}</select>`
+    : ""
+}
+${k === "Requests" ? `<select aria-label="Approval" onchange="filter=this.value;refreshContent()"><option value="">All approvals</option>${choose(["Pending", "Approved", "Rejected"], filter)}</select>` : ""}
 ${k === "Dashboard" ? `<label>From<input type="date" value="${from || dt(7)}" onchange="from=this.value;refreshContent()"></label><label>To<input type="date" value="${to || today(db)}" onchange="to=this.value;refreshContent()"></label>` : ""}
 ${k === "Movements" ? `<select onchange="filter=this.value;refreshContent()"><option value="">Today & outstanding</option>${choose(["All dates", "Scheduled", "In Transit", "Delivered", "Overdue", "Incident"], filter)}</select>` : ""}</div>
 ${content(k)}`;
@@ -2877,12 +3292,150 @@ function chart(vehicles, trips, maintenance, fines) {
   const values = vehicles.map((v) =>
     records
       .filter((x) => x.vehicle === v.plate)
-      .reduce((n, x) => n + x[field], 0),
+      .reduce((n, x) => n + (Number(x[field]) || 0), 0),
   );
   const peak = Math.max(1, ...values);
   return `<section class="card graph"><div class="bar"><h3>By vehicle</h3><select aria-label="Chart metric" onchange="chartMetric=this.value;refreshContent()">${choose(["Distance", "Maintenance", "Fines"], chartMetric)}</select></div>${vehicles.map((v, i) => `<div class="measure"><span>${esc(v.model)}</span><div><b style="width:${(values[i] * 100) / peak}%"></b></div><strong>${field === "distance" ? fmt(values[i]) + " km" : cash(values[i])}</strong></div>`).join("")}</section>`;
 }
+let supplierFilter = "";
+const lateOrder = (x) => x.status === "Ordered" && x.expectedDate < today(db);
+function purchaseRows() {
+  return db.Orders.filter(match)
+    .filter((x) => !supplierFilter || x.supplier === supplierFilter)
+    .filter(
+      (x) =>
+        !filter || (filter === "Overdue" ? lateOrder(x) : x.status === filter),
+    )
+    .sort((a, b) => Number(lateOrder(b)) - Number(lateOrder(a)) || b.id - a.id);
+}
+function purchasing() {
+  const orders = purchaseRows(),
+    pending = orders.filter((x) => x.status === "Ordered");
+  const delivered = orders.filter((x) => x.status === "Delivered");
+  const amount = (rows) => cash(rows.reduce((total, x) => total + x.total, 0));
+  const rate = (rows) =>
+    rows.length
+      ? Math.round((rows.filter((x) => x.onTime).length * 100) / rows.length) +
+        "%"
+      : "—";
+  const scorecard = db.Suppliers.map((s) => {
+    const group = orders.filter(
+      (o) => o.supplier === s.name && o.status !== "Cancelled",
+    );
+    if (!group.length) return "";
+    const done = group.filter((o) => o.status === "Delivered");
+    return (
+      "<tr><td>" +
+      esc(s.name) +
+      "</td><td>" +
+      amount(group) +
+      "</td><td>" +
+      done.length +
+      "</td><td>" +
+      rate(done) +
+      "</td><td>" +
+      group.filter(lateOrder).length +
+      "</td></tr>"
+    );
+  }).join("");
+  return (
+    '<div class="stats procurement">' +
+    [
+      ["Outstanding value", amount(pending)],
+      ["Overdue orders", pending.filter(lateOrder).length],
+      ["Delivered value", amount(delivered)],
+      ["On time", rate(delivered)],
+    ]
+      .map(
+        ([a, b]) =>
+          '<div class="card"><small>' + a + "</small><h3>" + b + "</h3></div>",
+      )
+      .join("") +
+    "</div>" +
+    (scorecard
+      ? '<details class="card"><summary>Supplier performance</summary><div class="table"><table><tr><td>Supplier</td><td>Order value</td><td>Delivered</td><td>On time</td><td>Overdue</td></tr>' +
+        scorecard +
+        "</table></div><p>Based on the current filters. Cancelled orders are excluded.</p></details>"
+      : "") +
+    '<div class="bar"><h3>Orders (' +
+    orders.length +
+    ")</h3>" +
+    button("Export CSV", "exportOrders()", "download", "soft") +
+    "</div>" +
+    cards("Orders", orders)
+  );
+}
+function exportOrders() {
+  const data = purchaseRows();
+  if (!data.length) return toast("No orders to export");
+  const rows = [
+    [
+      "Order ID",
+      "Date",
+      "Branch",
+      "Supplier",
+      "Item",
+      "Quantity",
+      "Total NPR",
+      "Status",
+      "Expected",
+      "Actual",
+      "On time",
+      "Invoice",
+    ],
+    ...data.map((x) => [
+      x.id,
+      x.date,
+      x.branch,
+      x.supplier,
+      x.item,
+      x.quantity,
+      x.total,
+      lateOrder(x) ? "Overdue" : x.status,
+      x.expectedDate,
+      x.actualDate,
+      x.status === "Delivered" ? (x.onTime ? "Yes" : "No") : "",
+      x.invoiceNumber,
+    ]),
+  ];
+  const quote = (v) => {
+    let s = String(v ?? "");
+    if (/^\s*[=+@-]/.test(s)) s = "'" + s;
+    return '"' + s.replaceAll('"', '""') + '"';
+  };
+  const a = document.createElement("a");
+  a.download = "fleet-orders-" + today(db) + ".csv";
+  a.href = URL.createObjectURL(
+    new Blob(
+      ["\uFEFF" + rows.map((row) => row.map(quote).join(",")).join("\r\n")],
+      { type: "text/csv;charset=utf-8" },
+    ),
+  );
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+function orderFor(id) {
+  const request = db.Requests.find((x) => x.id === id);
+  openForm("Orders");
+  const f = $("form");
+  f.elements.request.value = String(id);
+  f.elements.request.onchange();
+  f.elements.supplier.value = request.preferredSupplier || "";
+  f.elements.unitPrice.value = (request.estimate / request.quantity).toFixed(2);
+  f.oninput();
+}
+
 function content(k) {
+  if (k === "Orders") return purchasing();
+  if (k === "Requests")
+    return cards(
+      k,
+      db.Requests.filter(match)
+        .filter((x) => !filter || x.approval === filter)
+        .reverse(),
+    );
+  if (["Vehicles", "Drivers"].includes(k))
+    return cards(k, db[k].filter(match).reverse());
   if (k === "Live")
     return (
       fleetSummary() +
@@ -2944,11 +3497,17 @@ function cards(k, rows) {
           status =
             k === "Movements"
               ? state(db, x)
-              : x.approval || x.status || x.newStatus;
+              : k === "Orders" && lateOrder(x)
+                ? "Overdue"
+                : x.approval || x.status || x.newStatus;
         return `<button class="card record" onclick="detail('${k}',${x.id})"><div>${esc(name)}<small>${esc(
           [
             x.date || x.timestamp || x.plannedDeparture,
             x.plate || (x.vehicle !== name && x.vehicle),
+            x.employeeId,
+            x.defaultVehicle,
+            x.supplier,
+            k === "Orders" && "Due " + x.expectedDate,
             x.branch,
             x.driver,
             x.distance != null && x.distance + " km",
@@ -2987,6 +3546,7 @@ function detail(k, id) {
         `<div class="pair">${title(a)}<b>${String(b).startsWith("data:image/") ? `<img src="${esc(b)}">` : String(b).startsWith("data:application/pdf") ? `<a href="${esc(b)}" download="attachment.pdf">Download PDF</a>` : esc(typeof b === "boolean" ? (b ? "Yes" : "No") : a === "status" && k === "Movements" ? state(db, x) : b).replace(/(\d)T(\d)/, "$1 $2")}</b></div>`,
     )
     .join("")}
+${k === "Requests" && x.approval === "Approved" && !db.Orders.some((o) => String(o.request) === String(id) && o.status !== "Cancelled") ? button("Create purchase order", "orderFor(" + id + ")", "package", "primary wide") : ""}
 ${edit ? button("Edit " + singular(k), "openForm('" + k + "'," + id + ")", "pencil", "wide") : ""}
 ${k === "Orders" && edit ? button("Record delivery", "openForm('Delivery'," + id + ")", "package-check", "primary wide") + button("Cancel order", "cancelOrder(" + id + ")", "", "soft wide") : ""}
 ${admin() && x.approval === "Pending" ? (allowed(db, u, x, k) ? `<label>Comment<textarea id="comment"></textarea></label><div class="row">${["Approved", "Rejected"].map((a, i) => button(i ? "Reject" : "Approve", `submitData({key:'Decision',id:${id},target:'${k}',action:'${a}',values:{comment:$('#comment').value}})`, "", i ? "soft" : "primary")).join("")}</div>` : "<p>No active approval authority.</p>") : ""}<strong class="error"></strong>`);
@@ -3230,13 +3790,16 @@ function metrics() {
     hi = to || today(db),
     begin = time(lo),
     end = Math.min(time(hi) + day, time(now(db)));
-  if (begin > end) return "<p>Choose a valid pilot date range.</p>";
+  if (!Number.isFinite(begin + end) || lo > hi || begin > end)
+    return "<p>Choose a valid pilot date range.</p>";
   let rows = (k) =>
       db[k].filter(
         (x) =>
-          match(x) && x.date.slice(0, 10) >= lo && x.date.slice(0, 10) <= hi,
+          match(x) &&
+          String(x.date || x.start || "").slice(0, 10) >= lo &&
+          String(x.date || x.start || "").slice(0, 10) <= hi,
       ),
-    sum = (a, k) => a.reduce((n, x) => n + (x[k] || 0), 0),
+    sum = (a, k) => a.reduce((n, x) => n + (Number(x[k]) || 0), 0),
     tr = rows("Trips"),
     fuel = rows("Fuel"),
     rep = rows("Maintenance"),
@@ -3255,7 +3818,7 @@ function metrics() {
     for (let x of fuel
       .filter(is)
       .sort((a, b) => a.date.localeCompare(b.date))) {
-      lit += x.liters;
+      lit += Number(x.liters) || 0;
       if (x.fullTank === "Yes") {
         if (last != null && x.odometer >= last) {
           dist += x.odometer - last;
@@ -3268,7 +3831,12 @@ function metrics() {
     totalKm += dist;
     l += used;
     let driving =
-        db.Trips.filter(is).reduce(
+        db.Trips.filter(
+          (x) =>
+            is(x) &&
+            Number.isFinite(time(x.start)) &&
+            (!x.end || Number.isFinite(time(x.end))),
+        ).reduce(
           (n, x) =>
             n +
             Math.max(
@@ -3309,12 +3877,24 @@ function metrics() {
       ["Cost per km", km ? cash(cost / km) : "—"],
       ["Distance", fmt(km) + " km"],
       ["Full-tank km/L", l ? fmt(totalKm / l) : "—"],
-      ["Open trips", tr.filter((x) => !x.end).length],
+      [
+        "Open trips",
+        db.Trips.filter((x) => match(x) && !x.end && time(x.start) < end)
+          .length,
+      ],
     ]
       .map(([a, b]) => '<div class="card">' + a + "<h3>" + b + "</h3></div>")
       .join("") +
     "</div>" +
-    chart(vehicles, tr, rep, fine) +
+    (!tr.length && !rep.length && !fine.length && !fuel.length
+      ? '<p class="notice">No activity in this period. Choose another date range or branch.</p>'
+      : "") +
+    chart(
+      vehicles,
+      tr.filter((x) => x.end),
+      rep,
+      fine,
+    ) +
     "<h3>Vehicle performance</h3>" +
     table(
       [
@@ -3331,9 +3911,10 @@ function metrics() {
     ) +
     "<p>Idle hours estimate excludes driving and recorded downtime. Fuel economy uses complete full-tank intervals.</p><h3>Driver fines</h3>" +
     table(
-      ["Driver", "Total"],
+      ["Driver", "Employee ID", "Total"],
       db.Drivers.filter(match).map((x) => [
         x.name,
+        x.employeeId,
         cash(
           sum(
             fine.filter((y) => y.driver === x.name),
@@ -3377,7 +3958,14 @@ setInterval(async () => {
       if (
         u &&
         !modal.open &&
-        ["Live", "Alerts", "Movements", "Approvals", "Home"].includes(page)
+        [
+          "Live",
+          "Alerts",
+          "Movements",
+          "Approvals",
+          "Home",
+          "Dashboard",
+        ].includes(page)
       )
         refreshContent();
     } catch {
