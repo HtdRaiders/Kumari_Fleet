@@ -60,7 +60,7 @@ const title = (k) =>
     k.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()),
   button = (s, fn, i = "", cls = "primary") =>
     `<button class="${cls}" onclick="${fn}">${i ? icon(i) : ""}${s}</button>`,
-  brand = `<div class="brand"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#FFC72C"/><path fill="#002561" d="M10 10h7v24h-7zm9 11L28 10h8l-11 12 11 12h-9l-8-10z"/></svg>Kumari Fleet</div>`;
+  brand = `<div class="brand"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#4DBCD8"/><path fill="#002561" d="M10 10h7v24h-7zm9 11L28 10h8l-11 12 11 12h-9l-8-10z"/></svg>Kumari Fleet</div>`;
 function toast(s) {
   $("output").textContent = s;
   clearTimeout(timer);
