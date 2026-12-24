@@ -2,7 +2,10 @@ const $ = (s) => document.querySelector(s),
   main = $("main"),
   modal = $("dialog"),
   icon = (n) => '<i data-lucide="' + n + '"></i>',
-  draw = () => lucide.createIcons(),
+  draw = () => {
+    lucide.createIcons();
+    localizeUI();
+  },
   esc = (s) =>
     String(s ?? "")
       .replaceAll("&", "&amp;")
@@ -39,6 +42,7 @@ const labels = {
   nextKm: "Next due km",
   threshold: "Approval threshold (NPR)",
   warningDays: "Expiry warning days",
+  overdueMinutes: "Secure overdue margin (minutes)",
   ticketDays: "Unpaid ticket alert days",
   estimate: "Estimated amount (NPR)",
   fine: "Fine amount (NPR)",
@@ -63,7 +67,7 @@ const title = (k) =>
     `<button class="${cls}" onclick="${fn}">${i ? icon(i) : ""}${s}</button>`,
   brand = `<div class="brand"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#4DBCD8"/><path fill="#002561" d="M10 10h7v24h-7zm9 11L28 10h8l-11 12 11 12h-9l-8-10z"/></svg>Kumari Fleet</div>`;
 function toast(s) {
-  $("output").textContent = s;
+  $("output").textContent = translateUI(s);
   clearTimeout(timer);
   timer = setTimeout(() => ($("output").textContent = ""), 3400);
 }
@@ -197,7 +201,7 @@ function updateClock() {
   if (clock.dateTime.slice(0, 10) !== date)
     clock.firstElementChild.textContent = dateLabel(date);
   clock.dateTime = stamp + "+05:45";
-  clock.lastElementChild.textContent = stamp.slice(11) + " NPT";
+  clock.lastElementChild.textContent = appearance.clock(stamp);
 }
 function login() {
   u = null;
@@ -208,7 +212,7 @@ function login() {
   breakdown = [];
   positions = [];
   db = null;
-  main.innerHTML = `<div class="login"><section class="art">${brand}<h1>Every journey,<br><em>accounted for.</em></h1><div class="hero-note">A clearer view of every vehicle, trip and handover.</div></section><section class="signin"><div class="box"><small class="pilot"><b></b>Pilot demo</small><h2>Welcome back</h2><p>Choose your role to explore daily fleet operations.</p>
+  main.innerHTML = `<div class="login"><section class="art">${brand}<h1>Every journey,<br><em>accounted for.</em></h1><div class="hero-note">A clearer view of every vehicle, trip and handover.</div></section><section class="signin"><div class="box">${appearance.toolbar()}<small class="pilot"><b></b>Pilot demo</small><h2>Welcome back</h2><p>Choose your role to explore daily fleet operations.</p>
 ${[0, 4, 5].map((n, i) => `<button class="role ${roleIndex === i ? "chosen" : ""}" onclick="roleIndex=${i};selected=${n};login()"><span class="tile">${icon(["steering-wheel", "shield-check", "shopping-bag"][i].replace("steering-wheel", "car-front"))}</span><span>${users[n].role}<small>${["Log trips, fuel and issues", "Manage fleet and approvals", "Manage suppliers and orders"][i]}</small></span><b></b></button>`).join("")}
 <label>${privateFleet ? "Account" : "Demo account"}<select onchange="selected=+this.value">${users.map((a, i) => (a.role === users[selected].role ? `<option value="${i}" ${selected === i ? "selected" : ""}>${a.branch} · ${a.position ? a.position + " · " : ""}${a.name}</option>` : "")).join("")}</select></label>
 <form id="signin-form" onsubmit="event.preventDefault();enter()">
@@ -222,7 +226,7 @@ ${[0, 4, 5].map((n, i) => `<button class="role ${roleIndex === i ? "chosen" : ""
 function togglePassword(btn) {
   const input = $("#access");
   input.type = input.type === "password" ? "text" : "password";
-  btn.textContent = input.type === "password" ? "Show" : "Hide";
+  btn.textContent = translateUI(input.type === "password" ? "Show" : "Hide");
 }
 async function enter() {
   const form = $("#signin-form"),
@@ -235,7 +239,7 @@ async function enter() {
     go("Home");
   } catch (e) {
     if (form.isConnected) {
-      $("#login-error").textContent = e.message;
+      $("#login-error").textContent = translateUI(e.message);
       $("#access").select();
     } else toast(e.message);
   } finally {
@@ -307,7 +311,7 @@ const pageDescriptions = {
   Orders: "Manage supplier orders and delivery follow-up.",
   Suppliers: "Maintain approved suppliers and contact details.",
   StatusLog: "Review the history of vehicle and driver status changes.",
-  Settings: "Adjust operating thresholds for the pilot workspace.",
+  Settings: "Choose how this website looks and reads.",
   Approvers: "Manage who can approve requests and secure movements.",
 };
 const heading = (k) => headings[k] || k,
@@ -335,7 +339,7 @@ function counters() {
     el.textContent = count > 99 ? "99+" : count;
     el.parentElement.setAttribute(
       "aria-label",
-      key + " · " + count + " unread",
+      translateUI(key + " · " + count + " unread"),
     );
   }
 }
@@ -461,6 +465,7 @@ async function showThread() {
   ) {
     el.dataset.version = rows.length + "-" + rows.filter((m) => m.read).length;
     el.innerHTML = html;
+    localizeUI(el);
     if (previous < 60 || rows.at(-1)?.sender === u.email)
       el.scrollTop = el.scrollHeight;
   }
@@ -545,7 +550,8 @@ function render() {
               .filter((k) => k !== "Approvals"),
           ]
       : ["Orders", "Requests", "Suppliers"];
-  list.splice(1, 0, "Notifications", "Messages");
+  list = list.filter((k) => k !== "Settings");
+  list.splice(1, 0, "Notifications", "Messages", "Settings");
   main.innerHTML = `<div class="layout"><aside>${brand}<div class="workspace-label">${esc(u.name)} · ${esc(u.position || u.role)}<br>${esc(u.branch)}</div><nav>${list.map((k) => button(heading(k), "go('" + k + "')", k === "Notifications" ? "bell" : k === "Messages" ? "message-circle" : nav[k], page === k ? "active" : "")).join("")}</nav><div class="side-note"><span class="pulse"></span><span><b>Pilot workspace</b><small>${privateFleet ? "Private access" : "Simulated operational data"}</small></span></div></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="top-date">${icon("calendar-days")} ${nepalClock()}<span class="top-chip">Pilot demo</span></div>${communicationsBar()}<div class="user"><b>${esc(u.name)}</b><small>${u.position || u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Fleet <span>·</span> ${privateFleet ? "Private pilot workspace" : "Simulated pilot workspace"} <span>·</span> For demonstration</footer></article></div>`;
   updateClock();
   $(".exit").title = "Sign out";
@@ -684,7 +690,7 @@ ${
         )
         .join(
           "",
-        )}</select><label>From<input type="date" value="${from || dt(7)}" onchange="from=this.value;refreshContent()"></label><label>To<input type="date" value="${to || today(db)}" onchange="to=this.value;refreshContent()"></label><button class="soft" onclick="go('Dashboard')">Reset filters</button>`
+        )}</select><label>${document.documentElement.lang === "ne" ? "सुरु मिति" : "From"}<input type="date" value="${from || dt(7)}" onchange="from=this.value;refreshContent()"></label><label>${document.documentElement.lang === "ne" ? "अन्तिम मिति" : "To"}<input type="date" value="${to || today(db)}" onchange="to=this.value;refreshContent()"></label><button class="soft" onclick="go('Dashboard')">Reset filters</button>`
     : ""
 }
 ${k === "Movements" && !driver() ? `<select onchange="filter=this.value;refreshContent()"><option value="">Today & outstanding</option>${choose(["All dates", "Scheduled", "In Transit", "Delivered", "Overdue", "Incident"], filter)}</select>` : ""}</div>
@@ -958,6 +964,7 @@ function orderFor(id) {
 }
 
 function content(k) {
+  if (k === "Settings") return appearance.panel();
   if (k === "Notifications") return notificationCenter();
   if (k === "Messages") return messageCenter();
   if (k === "Locations") return locationPanel();
@@ -1202,6 +1209,7 @@ function openForm(k, id) {
         '<option value="">Select branch…</option>' +
         choose(branches.filter((a) => a !== d.branch));
   }
+  localizeUI(f);
   if (admin() && !id && adminEntry[k]) {
     f.elements.driver.onchange = () => {
       const profile = db.Drivers.find(
@@ -1220,6 +1228,7 @@ function openForm(k, id) {
           ? fields(schema.Secure) +
             '<p id="endpoint">Choose a matching approved movement.</p>'
           : "<p>Secure transport authorization required.</p>";
+      localizeUI($("#dest"));
       if ($("#movement"))
         $("#movement").onchange = () => {
           let a = db.Movements.find(

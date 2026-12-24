@@ -45,3 +45,7 @@ The bell opens account-specific updates. Open a notification to mark it read and
 Messages are one-to-one. Drivers can contact their own reviewers or the Fleet Manager. Procurement can contact managers, and the Fleet Manager can contact everyone. Each account sees its own conversations, including timestamps in Nepal time and read receipts. This is an in-website inbox, with no external email, SMS or background push delivery.
 
 For a demonstration, sign in as Bikash Yadav and message Priya Singh. Sign out and switch to Priya in the same browser profile. Reply, then review the pending movement. Switch back to Bikash to see the decision under the bell. Use fictional data only. GitHub Pages stores this pilot locally. Use the shared private server for separate devices.
+
+## Display preferences
+
+Switch between English and नेपाली or toggle dark mode at sign-in. Settings lets each role choose light, dark or device appearance, larger text, reduced motion and a 12- or 24-hour Nepal clock. Choices are stored in this browser across demo accounts. Reset preferences restores the display defaults and leaves fleet rules untouched. Nepali covers the main interface. Some detailed messages and reports remain in English. The local font is bundled for offline use.

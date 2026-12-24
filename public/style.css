@@ -2436,3 +2436,313 @@ header .user {
     letter-spacing: 0.04em;
   }
 }
+
+@font-face {
+  font-family: Devanagari;
+  src: url(nepali.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  font-family: Manrope, Devanagari, sans-serif;
+}
+:lang(ne):is(button, label, h1, h2, h3, small, .eyebrow, .pill, select) {
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+:lang(ne) .password-wrap input {
+  padding-right: 108px;
+}
+:lang(ne) .password-wrap button {
+  padding-inline: 7px;
+}
+.signin,
+.box,
+.pref-row,
+.segments {
+  min-width: 0;
+}
+.login-tools,
+.pref-row,
+.pref-row strong {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.login-tools,
+.pref-row {
+  justify-content: space-between;
+}
+.login-tools {
+  margin-bottom: 18px;
+}
+.theme-key {
+  min-height: 46px;
+  width: 46px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--light);
+}
+.prefs {
+  max-width: 860px;
+  margin: 0 auto 20px;
+  padding: clamp(16px, 3vw, 32px);
+}
+.prefs h3 {
+  margin: 0 0 12px;
+}
+.pref-row {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.pref-row:last-child {
+  padding-bottom: 0;
+}
+.pref-row strong svg,
+.theme-key svg {
+  color: #14768d;
+}
+.segments {
+  display: grid;
+  grid-template-columns: repeat(var(--choices), minmax(0, 1fr));
+  isolation: isolate;
+  position: relative;
+  background: var(--light);
+  box-shadow: inset 0 0 0 1px var(--line);
+  padding: 4px;
+  border-radius: 14px;
+}
+.segments:before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / var(--choices));
+  transform: translateX(calc(var(--selected) * 100%));
+  background: var(--teal);
+  box-shadow: 0 2px 6px #00256122;
+  border-radius: 11px;
+  transition: transform 0.25s ease;
+  z-index: -1;
+}
+.segments button {
+  min-height: 42px;
+  color: var(--ink);
+  font-size: 14px;
+  background: transparent;
+  border: 0;
+  transform: none;
+  padding: 8px 14px;
+  gap: 6px;
+}
+.segments button svg {
+  width: 17px;
+  height: 17px;
+}
+.segments button[aria-pressed="true"] {
+  color: #002044;
+}
+.segments button:hover {
+  box-shadow: inset 0 0 0 1px var(--teal);
+}
+.pref-row [role="switch"] {
+  display: block;
+  width: 54px;
+  min-height: 32px;
+  padding: 4px;
+  background: #64748b;
+  border: 0;
+  border-radius: 30px;
+}
+.pref-row [role="switch"]:before {
+  content: "";
+  display: block;
+  background: white;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.pref-row [aria-checked="true"] {
+  background: var(--teal);
+}
+.pref-row [aria-checked="true"]:before {
+  background: var(--navy);
+  transform: translateX(22px);
+}
+.large-text {
+  font-size: 18px;
+}
+.large-text
+  :is(
+    nav button,
+    button,
+    input,
+    select,
+    textarea,
+    .record,
+    label,
+    .pair,
+    td,
+    th
+  ) {
+  font-size: 17px;
+}
+.large-text :is(p, small, .pill, .muted, .segments button) {
+  font-size: 16px;
+}
+.large-text .password-wrap input {
+  padding-right: 120px;
+}
+.quiet *,
+.quiet *:before,
+.quiet *:after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+.quiet .art:before,
+.quiet .vehicle {
+  background-image: url(still.svg);
+}
+.quiet button:is(:hover, :active),
+.quiet .live:hover {
+  transform: none;
+}
+@media (max-width: 680px) {
+  .pref-row .segments {
+    width: 100%;
+  }
+  .pref-row .segments button {
+    padding-inline: 3px;
+    flex-direction: column;
+  }
+  .login-tools .segments button {
+    padding-inline: 9px;
+  }
+  .pref-row:last-child button {
+    width: 100%;
+  }
+  .large-text .actions {
+    grid-template-columns: 1fr;
+  }
+  :lang(ne) .decision-actions {
+    flex-wrap: wrap;
+    grid-template-columns: 1fr;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #edf5ff;
+  --muted: #b3c6db;
+  --line: #32465f;
+  --light: #0b1525;
+  --white: #15253b;
+  --accent: #75d8eb;
+}
+[data-theme="dark"]
+  :is(.signin, .filters, .bubble:not(.mine), .trend small, .ring div) {
+  background: var(--white);
+  color: var(--ink);
+}
+[data-theme="dark"] .login .art {
+  background: linear-gradient(160deg, #142f52, #0b1525);
+}
+[data-theme="dark"] .art:before {
+  filter: brightness(0.65) saturate(0.85);
+  mask-image: linear-gradient(transparent 28%, black 85%);
+}
+[data-theme="dark"]
+  :is(
+    h1,
+    h2,
+    h3,
+    .role,
+    .count strong,
+    .pair b,
+    .live div b,
+    .record div b,
+    .nepal-clock b,
+    details.card summary,
+    .trend > div,
+    .cost-bar strong,
+    .notice-row b,
+    .chat-head b,
+    .vehicle p
+  ) {
+  color: var(--ink);
+}
+[data-theme="dark"]
+  :is(
+    .login h1 em,
+    .box .nepal-clock b,
+    .pref-row strong svg,
+    .theme-key svg,
+    .soft,
+    .history-link,
+    .password-wrap button,
+    .approval-item small,
+    .count span svg,
+    #calc,
+    tr:first-child
+  ) {
+  color: var(--accent);
+}
+[data-theme="dark"]
+  :is(
+    .layout > aside,
+    aside .brand,
+    nav button:not(.active),
+    header,
+    header .user small
+  ) {
+  color: #fff;
+}
+[data-theme="dark"]
+  :is(
+    .role:hover,
+    .role.chosen,
+    .count.selected,
+    .action:not(.primary):hover,
+    .cost-bar:hover,
+    .notice-row.unread,
+    tr:hover:not(:first-child),
+    .point-list > div:focus,
+    tr:first-child
+  ) {
+  background: #203955;
+}
+[data-theme="dark"] .role.chosen {
+  border-color: var(--teal);
+}
+[data-theme="dark"] .vehicle {
+  background-color: var(--white);
+  border-color: var(--line);
+}
+[data-theme="dark"] .vehicle > div {
+  background: linear-gradient(90deg, #14253c 8%, #14253cf5 42%, #14253c55 98%);
+}
+[data-theme="dark"] .notice {
+  background: #392e19;
+  border-color: #836026;
+  color: #ffdf95;
+}
+[data-theme="dark"] :is(#login-error, .error) {
+  color: #ffb3a6;
+}
+[data-theme="dark"] .measure div {
+  background: #304461;
+}
+[data-theme="dark"] .notice-row.unread b:before {
+  background: var(--teal);
+}
+[data-theme="dark"] :focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .segments:before,
+  .pref-row [role="switch"]:before {
+    transition: none;
+  }
+}
