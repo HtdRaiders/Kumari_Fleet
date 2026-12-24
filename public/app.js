@@ -55,7 +55,8 @@ const labels = {
   seal: "Seal number",
   receivedBy: "Received by",
   request: "Approved request",
-  escorts: "Escort names",
+  escorts: "Security guard names",
+  escortPresent: "Security guard present",
   onTime: "Delivered on time",
   license: "License number",
   branch: "Branch / department",
@@ -1271,7 +1272,7 @@ function openForm(k, id) {
           values[a] = values[a].size ? await upload(values[a]) : "";
       await submitData({ key: k, id, values });
     } catch (e) {
-      $(".error").textContent = e.message;
+      $(".error").textContent = translateUI(e.message);
     }
   };
 }
@@ -1307,7 +1308,7 @@ async function submitData(q) {
             : "Saved successfully",
     );
   } catch (e) {
-    $(".error").textContent = e.message;
+    $(".error").textContent = translateUI(e.message);
     if (q.key === "Decision") {
       await api();
       refreshContent();

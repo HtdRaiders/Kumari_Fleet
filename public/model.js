@@ -142,7 +142,7 @@ function approvalPilot(db) {
       date: stamp(1 / 24),
       plannedDeparture: stamp(-2 / 24).slice(0, 16),
       plannedArrival: stamp(-7 / 24).slice(0, 16),
-      escorts: "Pilot escort 21",
+      escorts: "Pilot security guard 21",
       approval: "Pending",
       status: "Scheduled",
       incident: false,
@@ -547,7 +547,7 @@ function seed() {
     branch: branch(i),
     plannedDeparture: stamp([-1, 4, -3][i] / 24).slice(0, 16),
     plannedArrival: stamp([-2, 2, -4][i] / 24).slice(0, 16),
-    escorts: "Pilot escort " + i,
+    escorts: "Pilot security guard " + i,
     ...decision(i === 2 ? "Pending" : "Approved"),
     status: i === 1 ? "In Transit" : "Scheduled",
     incident: false,
@@ -872,7 +872,7 @@ function expandPilot(db) {
           valueBand: "Low",
           plannedDeparture: stamp(-1 / 24).slice(0, 16),
           plannedArrival: stamp(-3 / 24).slice(0, 16),
-          escorts: "Pilot escort " + (10 + i),
+          escorts: "Pilot security guard " + (10 + i),
           requestedBy: names[5],
           approval: "Approved",
           approvedBy: names[4],
@@ -1088,6 +1088,13 @@ function notificationItems(data, u) {
 }
 function view(db, u) {
   const { mailbox, seenNotices, ...data } = fleetView(db, u);
+  // Keep saved movement fields compatible and relabel only old demo placeholders.
+  if (data.Movements)
+    data.Movements = data.Movements.map((m) =>
+      /^Pilot escort [0-9]+$/.test(m.escorts)
+        ? { ...m, escorts: m.escorts.replace("Pilot escort ", "Pilot security guard ") }
+        : m,
+    );
   const contacts = contactsFor(db, u);
   const messages = (db.mailbox || []).filter(
     (m) =>
@@ -1422,6 +1429,9 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
         continue;
       }
     }
+    if (key === "escorts") check(x, "Enter security guard names");
+    if (key === "escortPresent")
+      check(x === "on", "Confirm the security guard is present");
     check(x, "Complete " + key);
     if (Array.isArray(kind))
       check(
