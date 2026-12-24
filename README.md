@@ -2,7 +2,7 @@
 
 Open Kumari-Fleet.html in a modern browser for the self-contained website. It saves pilot records in that browser's local storage. Large photos may exhaust browser storage.
 
-For a shared pilot, run `node server.js` with Node 22 or newer from the extracted directory. Open http://localhost:3000. No dependency installation is necessary. The server serves public/index.html, checks permissions and writes pilot.json after the first change. Stop the server and move pilot.json aside to start fresh. Run `node rules.test.js` for rule checks. Run `python3 build.py` to regenerate the standalone website.
+For a shared pilot, run `node server.js` with Node 22 or newer from the extracted directory. Open http://localhost:3000. No dependency installation is necessary. The server serves public/index.html, checks permissions and writes pilot.json after the first change. Stop the server and move pilot.json aside to start fresh. Run `python3 build.py` to regenerate the standalone website.
 
 ## Demo accounts
 
