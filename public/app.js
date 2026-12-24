@@ -141,7 +141,7 @@ async function api(q = {}) {
     if (q.login != null && !(await demoPasswordMatches(q.access)))
       throw Error("Incorrect demo password.");
     const stored = JSON.parse(localStorage.pilot || "null");
-    const migrated = !stored?.approvalPilot;
+    const migrated = !stored?.approvalPilot || !stored?.Budgets;
     let all = expandPilot(stored || seed());
     if (q.logout) {
       sessionStorage.removeItem("uid");
@@ -205,6 +205,7 @@ function updateClock() {
   clock.lastElementChild.textContent = appearance.clock(stamp);
 }
 function login() {
+  management.reset();
   u = null;
   page = "";
   thread = "";
@@ -276,6 +277,10 @@ const nav = {
   Approvers: "user-check",
 };
 const headings = {
+  Executive: "Executive dashboard",
+  Budgets: "Budget management",
+  Audit: "Audit trail",
+  Tour: "Demo tour",
   Home: "Home",
   Live: "Live status",
   Locations: "Driver map",
@@ -289,6 +294,10 @@ const headings = {
   StatusLog: "Status log",
 };
 const pageDescriptions = {
+  Executive:
+    "Compare operating expenses and download monthly management reports.",
+  Budgets: "Track monthly branch and vehicle limits in NPR.",
+  Audit: "Review account activity in Nepal time.",
   Notifications:
     "Review decisions, deadlines and fleet alerts. Select an update to open its record.",
   Messages:
@@ -513,6 +522,8 @@ async function sendMessage() {
 }
 
 function go(k) {
+  if (k === "Tour") return management.tour(0);
+  management.stop();
   thread = "";
   unreadOnly = false;
   if (!u) return;
@@ -552,8 +563,9 @@ function render() {
           ]
       : ["Orders", "Requests", "Suppliers"];
   list = list.filter((k) => k !== "Settings");
-  list.splice(1, 0, "Notifications", "Messages", "Settings");
-  main.innerHTML = `<div class="layout"><aside>${brand}<div class="workspace-label">${esc(u.name)} · ${esc(u.position || u.role)}<br>${esc(u.branch)}</div><nav>${list.map((k) => button(heading(k), "go('" + k + "')", k === "Notifications" ? "bell" : k === "Messages" ? "message-circle" : nav[k], page === k ? "active" : "")).join("")}</nav><div class="side-note"><span class="pulse"></span><span><b>Pilot workspace</b><small>${privateFleet ? "Private access" : "Simulated operational data"}</small></span></div></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="top-date">${icon("calendar-days")} ${nepalClock()}<span class="top-chip">Pilot demo</span></div>${communicationsBar()}<div class="user"><b>${esc(u.name)}</b><small>${u.position || u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Fleet <span>·</span> ${privateFleet ? "Private pilot workspace" : "Simulated pilot workspace"} <span>·</span> For demonstration</footer></article></div>`;
+  list.splice(1, 0, "Notifications", "Messages", "Settings", "Tour");
+  if (admin()) list.splice(1, 0, "Executive", "Budgets", "Audit");
+  main.innerHTML = `<div class="layout"><aside>${brand}<div class="workspace-label">${esc(u.name)} · ${esc(u.position || u.role)}<br>${esc(u.branch)}</div><nav>${list.map((k) => button(heading(k), "go('" + k + "')", k === "Notifications" ? "bell" : k === "Messages" ? "message-circle" : { Executive: "chart-pie", Audit: "scroll-text", Budgets: "wallet", Tour: "compass" }[k] || nav[k], page === k ? "active" : "")).join("")}</nav><div class="side-note"><span class="pulse"></span><span><b>Pilot workspace</b><small>${privateFleet ? "Private access" : "Simulated operational data"}</small></span></div></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="top-date">${icon("calendar-days")} ${nepalClock()}<span class="top-chip">Pilot demo</span></div>${communicationsBar()}<div class="user"><b>${esc(u.name)}</b><small>${u.position || u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Fleet <span>·</span> ${privateFleet ? "Private pilot workspace" : "Simulated pilot workspace"} <span>·</span> For demonstration</footer></article></div>`;
   updateClock();
   $(".exit").title = "Sign out";
   refreshContent();
@@ -696,6 +708,7 @@ ${
 }
 ${k === "Movements" && !driver() ? `<select onchange="filter=this.value;refreshContent()"><option value="">Today & outstanding</option>${choose(["All dates", "Scheduled", "In Transit", "Delivered", "Overdue", "Incident"], filter)}</select>` : ""}</div>
 ${content(k)}`;
+  management.guide();
   draw();
   counters();
   if ($("#thread-log")) {
@@ -965,6 +978,8 @@ function orderFor(id) {
 }
 
 function content(k) {
+  if (admin() && ["Executive", "Budgets", "Audit"].includes(k))
+    return management.page(k);
   if (k === "Settings") return appearance.panel();
   if (k === "Notifications") return notificationCenter();
   if (k === "Messages") return messageCenter();
@@ -1587,6 +1602,9 @@ async function syncInbox() {
         "Movements",
         "Requests",
         "Home",
+        "Executive",
+        "Budgets",
+        "Audit",
         "Dashboard",
       ].includes(page) &&
       !document.activeElement.matches("select,input,textarea")

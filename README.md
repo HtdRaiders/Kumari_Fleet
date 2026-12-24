@@ -49,3 +49,13 @@ For a demonstration, sign in as Bikash Yadav and message Priya Singh. Sign out a
 ## Display preferences
 
 Switch between English and नेपाली or toggle dark mode at sign-in. Settings lets each role choose light, dark or device appearance, larger text, reduced motion and a 12- or 24-hour Nepal clock. Choices are stored in this browser across demo accounts. Reset preferences restores the display defaults and leaves fleet rules untouched. Nepali covers the main interface. Some detailed messages and reports remain in English. The local font is bundled for offline use.
+
+## Management demo
+
+Sign in as the Fleet Manager and select Start demo tour, or replay Demo tour from the menu. Approvals remains the landing screen. Branch reviewers see management records for their own office only.
+
+Executive dashboard compares monthly expenses and exports PDF and Excel reports directly in the browser. Reports use the current vehicle roster and branch assignments, fuel plus maintenance plus fines, distance from closed journeys by start month, and driving hours divided by elapsed calendar vehicle hours in Nepal. Purchase orders are excluded to prevent double counting. Fuel savings are hypothetical scenarios. The sample limits are illustrative only.
+
+Budget management lets the Fleet Manager set or remove independent branch and vehicle limits. Warnings start at 90% and do not prevent expense logging. Audit trail records account names, event times, actions and changed field names for fleet transactions. Earlier events are derived from existing attributed requests and decisions. The demo is browser-local and editable and provides no tamper-proof audit guarantee. Do not use operational data.
+
+The download libraries ExcelJS 4.4.0 and pdf-lib 1.17.1 are bundled locally. Run node rules.test.js for the business rule checks.

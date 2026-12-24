@@ -2746,3 +2746,236 @@ header .user {
     transition: none;
   }
 }
+.mg-controls,
+.mg-welcome,
+.mg-legend,
+.mg-legend span,
+.mg-summary small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mg-controls {
+  align-items: flex-end;
+  margin: 12px 0 20px;
+}
+.mg-controls label {
+  margin: 0;
+  max-width: 100%;
+}
+.mg-controls select,
+.mg-controls input {
+  display: block;
+  max-width: 100%;
+  width: auto;
+}
+.mg-summary,
+.mg-opportunity {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.mg-summary .card {
+  padding: 18px 16px;
+  margin: 0;
+}
+.mg-summary small {
+  margin: 0;
+}
+.mg-summary strong,
+.mg-opportunity strong {
+  font-size: clamp(18px, 1.65vw, 27px);
+  display: block;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.mg-summary svg {
+  color: #218aa6;
+}
+.mg-chart h3,
+.mg-opportunity h3 {
+  margin: 0;
+}
+.mg-opportunity {
+  grid-template-columns: 1fr 1fr;
+  border-top: 4px solid var(--teal);
+  gap: 32px;
+}
+.mg-opportunity select {
+  width: auto;
+  display: inline;
+  padding: 6px;
+  min-height: 40px;
+}
+.mg-legend {
+  margin: 16px 0;
+  gap: 16px;
+  font-size: 13px;
+}
+.mg-legend i {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+.mg-0 {
+  background: #285cc2;
+}
+.mg-1 {
+  background: var(--teal);
+}
+.mg-2 {
+  background: var(--yellow);
+}
+.mg-bar,
+.mg-limit,
+.mg-audit {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(130px, 1fr) 2fr minmax(185px, 1fr) 20px;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 14px;
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.mg-bar:hover {
+  background: var(--light);
+  transform: none;
+}
+.mg-bar > span:nth-child(3) {
+  text-align: right;
+}
+.mg-track {
+  display: flex;
+  height: 12px;
+  border-radius: 8px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 6px 0;
+}
+.mg-track i {
+  display: block;
+}
+.mg-limit {
+  grid-template-columns: 1fr 1.3fr auto auto;
+}
+.mg-audit {
+  grid-template-columns: 1fr auto 1.4fr 1fr;
+}
+.mg-line {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mg-welcome {
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+.mg-welcome button {
+  min-height: 42px;
+  padding: 8px 12px;
+}
+.mg-tour {
+  padding: 19px 24px;
+  margin-bottom: 18px;
+  border-radius: 18px;
+  background: linear-gradient(105deg, #002561, #003893);
+  color: white;
+}
+.mg-tour h3,
+.mg-tour p {
+  color: white;
+  margin: 6px 0;
+}
+.mg-tour small {
+  color: #80def3;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.mg-tour .mg-controls {
+  margin-bottom: 0;
+}
+@media (max-width: 1080px) {
+  .mg-summary {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mg-limit,
+  .mg-audit {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .mg-limit > div:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .mg-limit button {
+    grid-row: 2;
+    grid-column: 2;
+  }
+}
+@media (max-width: 760px) {
+  .mg-opportunity {
+    grid-template-columns: 1fr;
+  }
+  .mg-summary {
+    gap: 8px;
+  }
+  .mg-summary .card {
+    padding: 12px;
+  }
+  .mg-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mg-bar .mg-track {
+    grid-row: 2;
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .mg-bar > svg {
+    display: none;
+  }
+  .mg-bar small {
+    font-size: 11px;
+  }
+  .mg-audit {
+    grid-template-columns: 1fr auto;
+  }
+  .mg-audit > small {
+    grid-column: 1/-1;
+  }
+  .mg-chart .bar {
+    flex-wrap: wrap;
+  }
+  .mg-legend {
+    gap: 8px;
+  }
+  .mg-controls label {
+    flex: auto;
+  }
+  .mg-controls label select,
+  .mg-controls label input {
+    width: 100%;
+  }
+  .mg-tour {
+    padding: 16px;
+  }
+  .mg-tour button {
+    padding: 10px;
+  }
+}
+#body > .filters:not(:has(*)) {
+  display: none;
+}
+@media (max-width: 560px) {
+  .mg-controls:has(input[type="month"]) label {
+    flex: 1 1 100%;
+  }
+  .mg-controls:has(input[type="month"]) button {
+    flex: 1;
+  }
+}

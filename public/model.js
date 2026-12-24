@@ -593,6 +593,32 @@ function seed() {
   return expandPilot(db);
 }
 function expandPilot(db) {
+  expandFleet(db);
+  if (!db.Budgets) {
+    const month = today(db).slice(0, 7);
+    db.Budgets = branches.map((branch, i) => ({
+      id: i + 1,
+      branch,
+      month,
+      vehicle: "",
+      limit: i === 0 ? 35000 : 15000,
+      sample: true,
+    }));
+    db.nextBudgetId = db.Budgets.length;
+    for (const v of db.Vehicles.slice(0, 3)) {
+      db.Budgets.push({
+        id: ++db.nextBudgetId,
+        branch: v.branch,
+        month,
+        vehicle: v.plate,
+        limit: 10000,
+        sample: true,
+      });
+    }
+  }
+  return db;
+}
+function expandFleet(db) {
   if (db.expandedPilot) return approvalPilot(db);
   const add = (key, record) => {
     record.id = db[key].length + 1;
@@ -1092,9 +1118,20 @@ function view(db, u) {
   if (data.Movements)
     data.Movements = data.Movements.map((m) =>
       /^Pilot escort [0-9]+$/.test(m.escorts)
-        ? { ...m, escorts: m.escorts.replace("Pilot escort ", "Pilot security guard ") }
+        ? {
+            ...m,
+            escorts: m.escorts.replace(
+              "Pilot escort ",
+              "Pilot security guard ",
+            ),
+          }
         : m,
     );
+  if (u.role === "Admin") {
+    const allowedRow = (x) => !u.reviewOnly || x.branch === u.branch;
+    data.Audit = historyFor(db).filter(allowedRow);
+    data.Budgets = (db.Budgets || []).filter(allowedRow);
+  }
   const contacts = contactsFor(db, u);
   const messages = (db.mailbox || []).filter(
     (m) =>
@@ -1275,6 +1312,8 @@ function deleteInfo(db, k, x) {
     if (count) references.push(count + " " + key.toLowerCase());
   };
   if (k === "Vehicles") {
+    if (db.Budgets?.some((b) => b.vehicle === x.plate))
+      references.push("monthly budget");
     linked("Drivers", "defaultVehicle", x.plate);
     for (const key of [
       "Trips",
@@ -1375,7 +1414,141 @@ function removeRecord(db, k, id) {
   }
 }
 
-function save(db, u, { key: k, id, values = {}, action, target }) {
+// Build an initial history only from attributed, dated events in existing records.
+function historyFor(db) {
+  if (db.Audit) return db.Audit;
+  const events = [];
+  for (const key of ["Requests", "Movements"])
+    for (const r of db[key]) {
+      const base = { key, id: r.id, branch: r.branch, imported: true };
+      if (r.requestedBy && r.date)
+        events.push({
+          ...base,
+          actor: r.requestedBy,
+          at: r.date,
+          action: "Created",
+        });
+      if (
+        r.approvedBy &&
+        r.approvalDate &&
+        ["Approved", "Rejected"].includes(r.approval)
+      )
+        events.push({
+          ...base,
+          actor: r.approvedBy,
+          at: r.approvalDate,
+          action: r.approval,
+        });
+    }
+  return events.sort((a, b) => a.at.localeCompare(b.at));
+}
+function setBudget(db, u, { values = {}, action }) {
+  if (u.role !== "Admin" || u.reviewOnly)
+    throw Error("Only the Fleet Manager can set limits");
+  const { month, branch, vehicle = "" } = values;
+  const limit = Number(values.limit);
+  if (
+    !/^20\d\d-(0[1-9]|1[012])$/.test(month) ||
+    !branches.includes(branch) ||
+    typeof vehicle !== "string" ||
+    (vehicle &&
+      !db.Vehicles.some((v) => v.branch === branch && v.plate === vehicle))
+  )
+    throw Error("Invalid budget scope");
+  const rows = (db.Budgets ??= []);
+  const row = rows.find(
+    (r) => r.month === month && r.branch === branch && r.vehicle === vehicle,
+  );
+  if (action === "Delete") {
+    if (!row) throw Error("Limit not found");
+    rows.splice(rows.indexOf(row), 1);
+    return;
+  }
+  if (!Number.isSafeInteger(limit) || limit <= 0)
+    throw Error("Enter a positive whole NPR amount");
+  if (row) Object.assign(row, { limit, sample: false });
+  else
+    rows.push({
+      id: (db.nextBudgetId = (db.nextBudgetId || 0) + 1),
+      month,
+      branch,
+      vehicle,
+      limit,
+    });
+}
+function save(db, u, q) {
+  if (["ReadNotices", "SendMessage", "ReadThread"].includes(q.key))
+    return applyChange(db, u, q);
+  const history = historyFor(db);
+  const keys = [
+    "Vehicles",
+    "Drivers",
+    "Trips",
+    "StatusLog",
+    "Fuel",
+    "Issues",
+    "Maintenance",
+    "Tickets",
+    "Suppliers",
+    "Requests",
+    "Orders",
+    "Movements",
+    "Settings",
+    "Approvers",
+    "Budgets",
+  ];
+  const before = new Map(
+    keys.map((k) => [k, new Map((db[k] || []).map((x) => [x.id, { ...x }]))]),
+  );
+  const result =
+    q.key === "Budgets" ? setBudget(db, u, q) : applyChange(db, u, q);
+  db.Audit = history;
+  const at = now(db);
+  for (const key of keys) {
+    const old = before.get(key);
+    const current = new Map((db[key] || []).map((x) => [x.id, x]));
+    for (const id of new Set([...old.keys(), ...current.keys()])) {
+      const a = old.get(id),
+        b = current.get(id),
+        row = b || a;
+      const fields =
+        a && b ? Object.keys({ ...a, ...b }).filter((k) => a[k] !== b[k]) : [];
+      if (a && b && !fields.length) continue;
+      const branch =
+        row.branch ||
+        db.Vehicles.find((v) => v.plate === row.vehicle)?.branch ||
+        "";
+      const action = !a
+        ? "Created"
+        : !b
+          ? "Deleted"
+          : q.key === "Decision" && q.target === key && q.id === id
+            ? q.action
+            : "Modified";
+      history.push({
+        key,
+        id,
+        branch,
+        at,
+        actor: u.name,
+        role: u.position || u.role,
+        action,
+        fields,
+        ...(key === "Budgets"
+          ? {
+              month: row.month,
+              vehicle: row.vehicle,
+              previous: a?.limit,
+              limit: b?.limit,
+            }
+          : {}),
+      });
+    }
+  }
+  return result;
+}
+
+function applyChange(db, u, { key: k, id, values = {}, action, target }) {
   let { d, v, t, m } = context(db, u),
     admin = u.role === "Admin",
     p = u.role === "Procurement Officer",
@@ -1783,6 +1956,14 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
     );
     r.locationType = r.branch === H ? H : "Branch";
     if (k === "Vehicles") {
+      check(
+        !row ||
+          row.branch === r.branch ||
+          !(db.Budgets || []).some(
+            (b) => b.vehicle === row.plate && b.month >= day0.slice(0, 7),
+          ),
+        "Remove current and future vehicle limits before changing branch",
+      );
       check(!row || r.odometer >= row.odometer, "Odometer cannot decrease");
       check(
         !row || row.status !== "Driving" || r.status === "Driving",
