@@ -202,6 +202,7 @@ function updateClock() {
 function login() {
   u = null;
   page = "";
+  thread = "";
   modal.close();
   modal.innerHTML = "";
   breakdown = [];
@@ -252,7 +253,7 @@ const nav = {
   Live: "radio",
   Locations: "map-pin",
   Dashboard: "chart-column",
-  Alerts: "bell",
+  Alerts: "triangle-alert",
   Approvals: "list-checks",
   Movements: "shield-check",
   Vehicles: "car",
@@ -283,6 +284,12 @@ const headings = {
   StatusLog: "Status log",
 };
 const pageDescriptions = {
+  Notifications:
+    "Review decisions, deadlines and fleet alerts. Select an update to open its record.",
+  Messages:
+    location.protocol === "file:"
+      ? "Demo conversations are shared between accounts in this browser only."
+      : "Send a direct message to a fleet contact.",
   Locations: "View locations across branches in Nepal.",
   Live: "See vehicle availability and driver assignments at a glance.",
   Dashboard: "Track distance, cost, utilization and delivery performance.",
@@ -306,7 +313,202 @@ const pageDescriptions = {
 const heading = (k) => headings[k] || k,
   driver = () => u.role === "Driver",
   admin = () => u.role === "Admin";
+let thread = "",
+  unreadOnly = false,
+  sending = false;
+const mailUnread = (m) => m.recipient === u.email && !m.read;
+const peerMessages = (email) =>
+  db.messages.filter((m) => m.sender === email || m.recipient === email);
+const shortStamp = (value) =>
+  String(value || "")
+    .replace("T", " ")
+    .slice(0, 16);
+function counters() {
+  if (!u || !db) return;
+  for (const [key, count] of [
+    ["Notifications", db.notices.filter((n) => !n.read).length],
+    ["Messages", db.messages.filter(mailUnread).length],
+  ]) {
+    const el = $("#count" + key);
+    if (!el) continue;
+    el.hidden = !count;
+    el.textContent = count > 99 ? "99+" : count;
+    el.parentElement.setAttribute(
+      "aria-label",
+      key + " · " + count + " unread",
+    );
+  }
+}
+function communicationsBar() {
+  return (
+    '<div class="comms">' +
+    ["Notifications", "Messages"]
+      .map(
+        (k, i) =>
+          `<button class="${page === k ? "current" : ""}" onclick="go('${k}')" title="${k}">${icon(i ? "message-circle" : "bell")}<span hidden id="count${k}"></span></button>`,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function notificationCenter() {
+  const count = db.notices.filter((n) => !n.read).length;
+  const notices = db.notices
+    .map((n, i) => ({ ...n, i }))
+    .filter((n) => !unreadOnly || !n.read)
+    .sort((a, b) => Number(a.read) - Number(b.read));
+  return (
+    `<div class="bar"><div class="tabs">${button("All", "unreadOnly=false;refreshContent()", "", !unreadOnly ? "primary" : "soft")}${button("Unread (" + count + ")", "unreadOnly=true;refreshContent()", "", unreadOnly ? "primary" : "soft")}</div>${count ? button("Mark all as read", "readNotice()", "check-check", "soft") : ""}</div>` +
+    (notices
+      .map(
+        (n) =>
+          `<button class="card notice-row ${n.read ? "" : "unread"}" onclick="readNotice(${n.i})"><span class="tile ${n.priority === 0 ? "danger" : ""}">${icon(n.priority === 0 ? "triangle-alert" : nav[n.key])}</span><span><b>${esc(n.label)}</b><small>${esc(n.summary)}</small><small>${esc(shortStamp(n.when))}</small></span>${icon("chevron-right")}</button>`,
+      )
+      .join("") || '<div class="card">You’re all caught up.</div>')
+  );
+}
+async function readNotice(i) {
+  const n = db.notices[i];
+  try {
+    await api({
+      key: "ReadNotices",
+      values: { ids: n ? [n.id] : db.notices.map((a) => a.id) },
+    });
+    if (!u || page !== "Notifications") return;
+    refreshContent();
+    if (n) {
+      if (db[n.key]?.some((x) => x.id === n.record)) detail(n.key, n.record);
+      else toast("This record is no longer available.");
+    }
+  } catch (e) {
+    toast(e.message);
+  }
+}
+function contactName(a) {
+  return a.name + " · " + (a.position || a.role) + " · " + a.branch;
+}
+function contactButton(x) {
+  const name =
+    x.requestedBy === u.name ? x.approvedBy : x.requestedBy || x.driver;
+  const i = db.contacts.findIndex((a) => a.name === name);
+  return i < 0
+    ? ""
+    : button(
+        "Message " + esc(name),
+        "openChat('" + db.contacts[i].email + "')",
+        "message-circle",
+        "wide soft",
+      );
+}
+function messageCenter() {
+  const contact = db.contacts.find((a) => a.email === thread);
+  if (contact)
+    return `<section class="card conversation">
+  <div class="chat-head">${button("Back", "go('Messages')", "arrow-left", "soft")}<div><b>${esc(contact.name)}</b><small>${esc(contact.position || contact.role)} · ${esc(contact.branch)}</small></div></div>
+  <div id="thread-log" role="log"></div>
+  <form id="chat-form" onsubmit="event.preventDefault();sendMessage()">
+  <label for="compose">Message</label><textarea id="compose" rows="2" required maxlength="1000" placeholder="Write a message…"></textarea>
+  <div class="chat-head"><small>Keep secure amounts and route details out of messages.</small><button class="primary" type="submit">${icon("send")} Send</button></div></form></section>`;
+  const contacts = db.contacts
+    .map((a, i) => {
+      const rows = peerMessages(a.email);
+      return { a, i, last: rows.at(-1), count: rows.filter(mailUnread).length };
+    })
+    .sort((a, b) => (b.last?.id || 0) - (a.last?.id || 0));
+  return (
+    `<label>New conversation<select onchange="if(this.value)openChat(this.value)"><option value="">Choose a contact…</option>${contacts.map(({ a, i }) => `<option value="${a.email}">${esc(contactName(a))}</option>`).join("")}</select></label>
+  <h3>${db.messages.length ? "Conversations" : "Available contacts"}</h3>` +
+    (contacts
+      .filter((c) => c.last || !db.messages.length)
+      .map(
+        ({ a, i, last, count }) =>
+          `<button class="card notice-row ${count ? "unread" : ""}" onclick="openChat('${a.email}')"><span class="tile">${esc(
+            a.name
+              .split(" ")
+              .map((w) => w[0])
+              .slice(0, 2)
+              .join(""),
+          )}</span><span><b>${esc(a.name)}</b><small>${esc(a.position || a.role)} · ${esc(a.branch)}</small>${last ? `<small class="excerpt">${last.sender === u.email ? "You · " : ""}${esc(last.body)}</small><small>${shortStamp(last.sent)}</small>` : ""}</span>${count ? pill(count + " new") : icon("chevron-right")}</button>`,
+      )
+      .join("") || empty)
+  );
+}
+function openChat(index) {
+  const peer = db.contacts.find((a) => a.email === index);
+  if (!peer) return toast("This contact is unavailable.");
+  modal.close();
+  thread = peer.email;
+  page = "Messages";
+  render();
+  scrollTo(0, 0);
+}
+let readingThread = false;
+async function showThread() {
+  const el = $("#thread-log");
+  if (!el || !u || page !== "Messages" || !thread) return;
+  const rows = peerMessages(thread);
+  const previous = el.scrollHeight - el.scrollTop - el.clientHeight;
+  const html =
+    rows
+      .map(
+        (m) =>
+          `<div class="bubble ${m.sender === u.email ? "mine" : ""}"><div>${esc(m.body)}</div><small>${shortStamp(m.sent)} NPT${m.sender === u.email ? (m.read ? " · Read" : " · Sent") : ""}</small></div>`,
+      )
+      .join("") || "<p>No messages yet. Start the conversation below.</p>";
+  if (
+    el.dataset.version !==
+    rows.length + "-" + rows.filter((m) => m.read).length
+  ) {
+    el.dataset.version = rows.length + "-" + rows.filter((m) => m.read).length;
+    el.innerHTML = html;
+    if (previous < 60 || rows.at(-1)?.sender === u.email)
+      el.scrollTop = el.scrollHeight;
+  }
+  if (
+    !readingThread &&
+    !document.hidden &&
+    rows.some(mailUnread) &&
+    el.scrollHeight - el.scrollTop - el.clientHeight < 60
+  ) {
+    readingThread = true;
+    try {
+      await api({
+        key: "ReadThread",
+        values: { contact: thread, through: rows.at(-1).id },
+      });
+      counters();
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      readingThread = false;
+    }
+  }
+}
+async function sendMessage() {
+  const input = $("#compose"),
+    body = input.value.trim(),
+    btn = $("#chat-form button");
+  if (!body) return toast("Enter a message.");
+  if (sending) return;
+  sending = true;
+  btn.disabled = true;
+  const before = input.value;
+  try {
+    await api({ key: "SendMessage", values: { contact: thread, body } });
+    if (input.value === before) input.value = "";
+    counters();
+    showThread();
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    sending = false;
+    btn.disabled = false;
+  }
+}
+
 function go(k) {
+  thread = "";
+  unreadOnly = false;
   if (!u) return;
   page = k === "Home" && !driver() ? (admin() ? "Approvals" : "Orders") : k;
   branch = filter = from = to = supplierFilter = focusVehicle = "";
@@ -343,7 +545,8 @@ function render() {
               .filter((k) => k !== "Approvals"),
           ]
       : ["Orders", "Requests", "Suppliers"];
-  main.innerHTML = `<div class="layout"><aside>${brand}<div class="workspace-label">FLEET OPERATIONS</div><nav>${list.map((k) => button(heading(k), "go('" + k + "')", nav[k], page === k ? "active" : "")).join("")}</nav><div class="side-note"><span class="pulse"></span><span><b>Pilot workspace</b><small>${privateFleet ? "Private access" : "Simulated operational data"}</small></span></div></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="top-date">${icon("calendar-days")} ${nepalClock()}<span class="top-chip">Pilot demo</span></div><div class="user"><b>${esc(u.name)}</b><small>${u.position || u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Fleet <span>·</span> ${privateFleet ? "Private pilot workspace" : "Simulated pilot workspace"} <span>·</span> For demonstration</footer></article></div>`;
+  list.splice(1, 0, "Notifications", "Messages");
+  main.innerHTML = `<div class="layout"><aside>${brand}<div class="workspace-label">${esc(u.name)} · ${esc(u.position || u.role)}<br>${esc(u.branch)}</div><nav>${list.map((k) => button(heading(k), "go('" + k + "')", k === "Notifications" ? "bell" : k === "Messages" ? "message-circle" : nav[k], page === k ? "active" : "")).join("")}</nav><div class="side-note"><span class="pulse"></span><span><b>Pilot workspace</b><small>${privateFleet ? "Private access" : "Simulated operational data"}</small></span></div></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="top-date">${icon("calendar-days")} ${nepalClock()}<span class="top-chip">Pilot demo</span></div>${communicationsBar()}<div class="user"><b>${esc(u.name)}</b><small>${u.position || u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Fleet <span>·</span> ${privateFleet ? "Private pilot workspace" : "Simulated pilot workspace"} <span>·</span> For demonstration</footer></article></div>`;
   updateClock();
   $(".exit").title = "Sign out";
   refreshContent();
@@ -487,6 +690,11 @@ ${
 ${k === "Movements" && !driver() ? `<select onchange="filter=this.value;refreshContent()"><option value="">Today & outstanding</option>${choose(["All dates", "Scheduled", "In Transit", "Delivered", "Overdue", "Incident"], filter)}</select>` : ""}</div>
 ${content(k)}`;
   draw();
+  counters();
+  if ($("#thread-log")) {
+    $("#thread-log").onscroll = showThread;
+    showThread();
+  }
 }
 const single = {
     Trips: "completed trip",
@@ -750,6 +958,8 @@ function orderFor(id) {
 }
 
 function content(k) {
+  if (k === "Notifications") return notificationCenter();
+  if (k === "Messages") return messageCenter();
   if (k === "Locations") return locationPanel();
   if (k === "Orders") return purchasing();
   if (k === "Requests")
@@ -870,7 +1080,7 @@ ${!driver() && !u.reviewOnly && k === "Requests" && x.approval === "Approved" &&
 ${edit ? button("Edit " + singular(k), "openForm('" + k + "'," + id + ")", "pencil", "wide") : ""}
 ${k === "Orders" && edit ? button("Record delivery", "openForm('Delivery'," + id + ")", "package-check", "primary wide") + button("Cancel order", "cancelOrder(" + id + ")", "", "soft wide") : ""}
 ${admin() && !u.reviewOnly && removable.includes(k) ? button("Delete record", "confirmRemoval('" + k + "'," + id + ")", "trash-2", "danger wide") : ""}
-${approvalControls(k, x)}<strong class="error"></strong>`);
+${approvalControls(k, x)}${contactButton(x)}<strong class="error"></strong>`);
 }
 function confirmRemoval(k, id) {
   const x = db[k].find((a) => a.id === id);
@@ -1326,6 +1536,64 @@ function metrics() {
   );
 }
 sessionStorage.removeItem("uid");
+let fetchingUpdates = false;
+async function syncInbox() {
+  if (
+    !u ||
+    !db ||
+    document.hidden ||
+    fetchingUpdates ||
+    sending ||
+    readingThread ||
+    modal.open ||
+    (privateFleet && page === "Locations")
+  )
+    return;
+  fetchingUpdates = true;
+  const account = u.email;
+  const before = new Set(db.notices.map((n) => n.id));
+  const last = db.messages.at(-1)?.id || 0;
+  try {
+    await api();
+    if (u?.email !== account) return;
+    counters();
+    const message = db.messages.find((m) => m.id > last && mailUnread(m));
+    const notice = db.notices.find((n) => !n.read && !before.has(n.id));
+    if (message && thread !== message.sender)
+      toast(
+        "New message from " +
+          db.contacts.find((a) => a.email === message.sender)?.name,
+      );
+    else if (notice) toast(notice.label);
+    if (modal.open) return;
+    if (page === "Messages" && thread) showThread();
+    else if (
+      [
+        "Messages",
+        "Notifications",
+        "Approvals",
+        "Live",
+        "Alerts",
+        "Movements",
+        "Requests",
+        "Home",
+        "Dashboard",
+      ].includes(page) &&
+      !document.activeElement.matches("select,input,textarea")
+    )
+      refreshContent();
+  } catch (e) {
+    if (page === "Messages" || page === "Notifications")
+      toast("Updates unavailable. Reconnecting…");
+  } finally {
+    fetchingUpdates = false;
+  }
+}
+window.addEventListener("storage", (e) => {
+  if (e.key === "pilot") syncInbox();
+});
+document.addEventListener("visibilitychange", syncInbox);
+setInterval(syncInbox, 10000);
 if (location.protocol !== "file:" && sessionStorage.token)
   api()
     .then(() => go("Home"))
@@ -1345,31 +1613,3 @@ setInterval(() => {
   if (privateFleet && page === "Locations" && u && !document.hidden)
     refreshMap();
 }, 10000);
-setInterval(async () => {
-  if (
-    u &&
-    page !== "Locations" &&
-    !modal.open &&
-    !document.activeElement.matches("select,input,textarea")
-  ) {
-    try {
-      await api();
-      if (
-        u &&
-        !modal.open &&
-        [
-          "Live",
-          "Alerts",
-          "Movements",
-          "Approvals",
-          "Requests",
-          "Home",
-          "Dashboard",
-        ].includes(page)
-      )
-        refreshContent();
-    } catch {
-      toast("Refresh failed");
-    }
-  }
-}, 30000);

@@ -935,7 +935,211 @@ function available(db, d, m) {
     !m.incident
   );
 }
+function contactsFor(db, u) {
+  function office(a) {
+    if (a.role !== "Driver") return a.branch;
+    return db.Drivers.find((d) => d.name === a.name)?.branch;
+  }
+  const manager = (a) => a.role === "Admin" && !a.reviewOnly;
+  return users
+    .filter((a) => {
+      if (a.email === u.email || !office(a) || !office(u)) return false;
+      if (manager(a) || manager(u)) return true;
+      if (a.role === "Procurement Officer" || u.role === "Procurement Officer")
+        return a.role === "Admin" || u.role === "Admin";
+      return (
+        office(a) === office(u) && (a.role === "Admin" || u.role === "Admin")
+      );
+    })
+    .map((a) => ({ ...a, branch: office(a) }));
+}
+function notificationItems(data, u) {
+  const list = [],
+    s = data.Settings[0],
+    admin = u.role === "Admin",
+    driver = u.role === "Driver";
+  function note(key, x, label, summary, when, priority = 2, tag = label) {
+    const id = [key, x.id, tag, when].join("|");
+    list.push({ id, key, record: x.id, label, summary, when, priority });
+  }
+  for (const key of ["Requests", "Movements"]) {
+    for (const x of data[key] || []) {
+      const movement = key === "Movements",
+        kind = movement ? "Secure movement" : "Purchase request";
+      const name = x.reference || x.item;
+      if (x.approval === "Pending" && admin && allowed(data, u, x, key))
+        note(
+          key,
+          x,
+          kind + " awaiting approval",
+          [name, x.requestedBy, x.branch].join(" · "),
+          x.date,
+          1,
+        );
+      if (
+        x.approval !== "Pending" &&
+        (x.requestedBy === u.name ||
+          (!movement && u.role === "Procurement Officer") ||
+          (movement &&
+            driver &&
+            x.approval === "Approved" &&
+            !x.actualDeparture))
+      )
+        note(
+          key,
+          x,
+          kind + " " + x.approval.toLowerCase(),
+          [name, x.approvedBy, x.comment].filter(Boolean).join(" · "),
+          x.approvalDate || x.date,
+          1,
+        );
+      if (movement) {
+        const status = state(data, x);
+        if (["Incident", "Overdue", "Delivered"].includes(status))
+          note(
+            key,
+            x,
+            "Secure movement · " + status,
+            name + " · " + x.branch,
+            x.confirmedAt || x.incidentAt || x.plannedArrival,
+            status === "Delivered" ? 2 : 0,
+          );
+      }
+    }
+  }
+  for (const x of data.Issues || []) {
+    if (x.status !== "Resolved" && x.urgency === "Critical")
+      note(
+        "Issues",
+        x,
+        "Critical vehicle issue",
+        x.vehicle + " · " + x.type,
+        x.date,
+        0,
+      );
+    else if (driver && x.status !== "Open")
+      note(
+        "Issues",
+        x,
+        "Issue " + x.status.toLowerCase(),
+        x.type + " · " + x.vehicle,
+        x.resolvedDate || x.date,
+      );
+  }
+  const daysLeft = (date) => Math.round((time(date) - time(today(data))) / day);
+  if (admin || driver) {
+    for (const x of data.Tickets)
+      if (x.status === "Unpaid" && daysLeft(x.date) < -s.ticketDays)
+        note("Tickets", x, "Unpaid ticket", x.vehicle + " · " + x.type, x.date);
+    for (const key of ["Vehicles", "Drivers"])
+      for (const x of data[key]) {
+        for (const [field, title] of [
+          ["insuranceExpiry", "Insurance"],
+          ["registrationExpiry", "Registration / tax"],
+          ["licenseExpiry", "Driver license"],
+        ]) {
+          const left = daysLeft(x[field]);
+          if (left <= s.warningDays)
+            note(
+              key,
+              x,
+              title + (left < 0 ? " expired" : " due soon"),
+              x.plate || x.name,
+              x[field],
+              left < 0 ? 0 : 2,
+            );
+        }
+        if (
+          key === "Vehicles" &&
+          (daysLeft(x.serviceDate) <= 30 || x.odometer >= x.serviceKm)
+        )
+          note(
+            key,
+            x,
+            "Service due",
+            x.model + " · " + x.plate + " · " + x.serviceKm + " km",
+            x.serviceDate,
+          );
+      }
+  }
+  for (const x of data.Orders || []) {
+    if (x.status === "Ordered" && daysLeft(x.expectedDate) <= 2)
+      note(
+        "Orders",
+        x,
+        daysLeft(x.expectedDate) < 0 ? "Delivery overdue" : "Delivery due soon",
+        x.item + " · " + x.supplier,
+        x.expectedDate,
+        1,
+      );
+    if (x.status === "Delivered")
+      note(
+        "Orders",
+        x,
+        "Order delivered",
+        x.item + " · " + x.supplier,
+        x.actualDate,
+      );
+  }
+  return list.sort(
+    (a, b) =>
+      a.priority - b.priority || String(b.when).localeCompare(String(a.when)),
+  );
+}
 function view(db, u) {
+  const { mailbox, seenNotices, ...data } = fleetView(db, u);
+  const contacts = contactsFor(db, u);
+  const messages = (db.mailbox || []).filter(
+    (m) =>
+      (m.sender === u.email || m.recipient === u.email) &&
+      contacts.some(
+        (a) => a.email === (m.sender === u.email ? m.recipient : m.sender),
+      ),
+  );
+  const seen = new Set(db.seenNotices?.[u.email] || []);
+  const notices = notificationItems(data, u).map((n) => ({
+    ...n,
+    read: seen.has(n.id),
+  }));
+  return { ...data, contacts, messages, notices };
+}
+function communication(db, u, key, values) {
+  if (key === "ReadNotices") {
+    const current = notificationItems(fleetView(db, u), u);
+    const seen = new Set(db.seenNotices?.[u.email] || []);
+    const ids = new Set(values.ids);
+    db.seenNotices ??= {};
+    db.seenNotices[u.email] = current
+      .filter((n) => seen.has(n.id) || ids.has(n.id))
+      .map((n) => n.id);
+    return;
+  }
+  const contact = contactsFor(db, u).find((x) => x.email === values.contact);
+  if (!contact) throw Error("This contact is unavailable.");
+  db.mailbox ??= [];
+  if (key === "SendMessage") {
+    const body = String(values.body || "").trim();
+    if (!body || body.length > 1000)
+      throw Error("Enter a message of up to 1,000 characters.");
+    db.mailbox.push({
+      id: db.mailbox.length + 1,
+      body,
+      sender: u.email,
+      recipient: contact.email,
+      sent: now(db),
+    });
+  }
+  for (const m of db.mailbox)
+    if (
+      m.recipient === u.email &&
+      m.sender === contact.email &&
+      !m.read &&
+      m.id <= values.through
+    )
+      m.read = now(db);
+}
+
+function fleetView(db, u) {
   if (u.reviewOnly) {
     const own = (x) => x.branch === u.branch;
     const scoped = {
@@ -1175,6 +1379,8 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
   function check(test, msg = "Access denied") {
     if (!test) throw Error(msg);
   }
+  if (["ReadNotices", "SendMessage", "ReadThread"].includes(k))
+    return communication(db, u, k, values);
   if (u.reviewOnly) check(k === "Decision" && action !== "Delete");
   if (action === "Delete") {
     check(admin);
@@ -1418,7 +1624,11 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
   }
   if (k === "Incident") {
     check(m);
-    Object.assign(m, r, { incident: true, status: "Incident" });
+    Object.assign(m, r, {
+      incident: true,
+      incidentAt: date,
+      status: "Incident",
+    });
     return;
   }
   if (k === "Problem")

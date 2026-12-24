@@ -37,3 +37,11 @@ Driver → Bikash Yadav (Birgunj Branch) → Request secure movement or Request 
 Branch managers review requests originating at their branch. Three Head Office logistics reviewers share a queue. One decision closes a request for everyone. Anita Shah retains all-branch access. Anita Shah is the sole Fleet Manager. Branch and Head Office reviewers can see only their own location’s records, dashboard and shared driver positions. They can decide requests but cannot edit fleet records or change permissions. Purchase requests must exceed the configured threshold.
 
 On GitHub Pages, switch accounts in the same browser profile on one device. For shared approvals across devices, use the private server. Run node access.js again after upgrading to add missing keys, then restart the server. The Birgunj driver uses pilot12@kumari.example and the manager uses bm9@kumari.example. Head Office logistics reviewers use ho1, ho2 and ho3 at kumari.example.
+
+## Notifications and messages
+
+The bell opens account-specific updates. Open a notification to mark it read and inspect the record, or mark all current updates read. Reminders reflect the current state of each record. Pending approvals clear when a reviewer decides. Critical issues, overdue deliveries and due dates clear when the underlying record is updated.
+
+Messages are one-to-one. Drivers can contact their own reviewers or the Fleet Manager. Procurement can contact managers, and the Fleet Manager can contact everyone. Each account sees its own conversations, including timestamps in Nepal time and read receipts. This is an in-website inbox, with no external email, SMS or background push delivery.
+
+For a demonstration, sign in as Bikash Yadav and message Priya Singh. Sign out and switch to Priya in the same browser profile. Reply, then review the pending movement. Switch back to Bikash to see the decision under the bell. Use fictional data only. GitHub Pages stores this pilot locally. Use the shared private server for separate devices.
