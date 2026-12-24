@@ -60,7 +60,7 @@ const title = (k) =>
     k.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()),
   button = (s, fn, i = "", cls = "primary") =>
     `<button class="${cls}" onclick="${fn}">${i ? icon(i) : ""}${s}</button>`,
-  brand = `<div class="brand"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#e5273e"/><path fill="white" d="M10 10h7v24h-7zm9 11L28 10h8l-11 12 11 12h-9l-8-10z"/></svg>Kumari Fleet</div>`;
+  brand = `<div class="brand"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#FFC72C"/><path fill="#002561" d="M10 10h7v24h-7zm9 11L28 10h8l-11 12 11 12h-9l-8-10z"/></svg>Kumari Fleet</div>`;
 function toast(s) {
   $("output").textContent = s;
   clearTimeout(timer);
@@ -171,7 +171,7 @@ function render() {
     : admin()
       ? Object.keys(nav).slice(1)
       : ["Orders", "Requests", "Suppliers"];
-  main.innerHTML = `<div class="layout"><aside>${brand}<nav>${list.map((k) => button(heading(k), "go('" + k + "')", nav[k], page === k ? "active" : "")).join("")}</nav></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="muted">${icon("calendar-days")} ${dateLabel(today(db))} · Pilot</div><div class="user"><b>${esc(u.name)}</b><small>${u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section></article></div>`;
+  main.innerHTML = `<div class="layout"><aside>${brand}<nav>${list.map((k) => button(heading(k), "go('" + k + "')", nav[k], page === k ? "active" : "")).join("")}</nav></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="muted">${icon("calendar-days")} ${dateLabel(today(db))} · Pilot</div><div class="user"><b>${esc(u.name)}</b><small>${u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Bank Limited · Kumari Fleet · Simulated pilot</footer></article></div>`;
   $(".exit").title = "Sign out";
   refreshContent();
 }

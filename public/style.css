@@ -7,11 +7,15 @@
   box-sizing: border-box;
 }
 :root {
-  --ink: #12243f;
-  --muted: #5f7086;
-  --red: #df233c;
-  --line: #dce3ec;
-  --light: #f4f7fb;
+  --ink: #1e293b;
+  --muted: #64748b;
+  --blue: #003893;
+  --navy: #002561;
+  --yellow: #ffc72c;
+  --yellow-hover: #e5b01f;
+  --white: #ffffff;
+  --line: #e2e8f0;
+  --light: #f4f6f9;
   color: var(--ink);
   font:
     15px Manrope,
@@ -32,7 +36,7 @@ select,
 textarea {
   font: inherit;
   color: inherit;
-  background: white;
+  background: var(--white);
   border: 1px solid var(--line);
   border-radius: 12px;
   min-height: 49px;
@@ -52,7 +56,7 @@ button {
 }
 button:hover,
 .live:hover {
-  border-color: #97a9bf;
+  border-color: #e2e8f0;
   transform: translateY(-2px);
 }
 button:active {
@@ -62,7 +66,7 @@ button:focus-visible,
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 3px solid #709ee966;
+  outline: 3px solid #00389366;
 }
 svg {
   height: 21px;
@@ -74,12 +78,12 @@ svg {
   display: grid;
   grid-template-columns: 51% 49%;
   min-height: 100svh;
-  background: white;
+  background: var(--white);
 }
 .art {
   position: relative;
   isolation: isolate;
-  background: #e6f2fc;
+  background: #f4f6f9;
   overflow: hidden;
   padding: clamp(36px, 5vw, 90px);
 }
@@ -111,7 +115,7 @@ h1 {
   margin-top: clamp(48px, 8vh, 120px);
 }
 em {
-  color: var(--red);
+  color: var(--yellow);
   font-style: normal;
 }
 .signin {
@@ -143,8 +147,8 @@ footer {
   font-weight: 750;
   padding: 6px 11px;
   border-radius: 30px;
-  background: #edf4fe;
-  color: #395c86;
+  background: #f4f6f9;
+  color: #003893;
   white-space: nowrap;
 }
 .pilot {
@@ -153,7 +157,7 @@ footer {
 .pilot b {
   width: 7px;
   height: 7px;
-  background: #477bb3;
+  background: #ffc72c;
   border-radius: 50%;
 }
 h2 {
@@ -187,8 +191,8 @@ h2 {
   width: 46px;
   height: 46px;
   border-radius: 13px;
-  background: #eef3f9;
-  color: #435975;
+  background: #f4f6f9;
+  color: #003893;
   display: grid;
   place-items: center;
   flex: none;
@@ -200,23 +204,23 @@ h2 {
 .role b {
   margin-left: auto;
   border-radius: 50%;
-  border: 1.5px solid #bdc8d5;
+  border: 1.5px solid #e2e8f0;
   width: 20px;
   height: 20px;
   flex: none;
 }
 .role.chosen {
-  background: #fff5f5;
-  border-color: var(--red);
-  box-shadow: inset 0 0 0 0.5px var(--red);
+  background: #f4f6f9;
+  border-color: var(--yellow);
+  box-shadow: inset 0 0 0 0.5px var(--yellow);
 }
 .chosen .tile {
-  background: #ffe1e4;
-  color: var(--red);
+  background: #ffc72c;
+  color: var(--yellow);
 }
 .chosen b {
-  border: 6px solid var(--red);
-  background: white;
+  border: 6px solid var(--yellow);
+  background: var(--white);
 }
 label {
   display: block;
@@ -242,12 +246,12 @@ select {
   text-overflow: ellipsis;
 }
 .primary {
-  background: var(--red);
-  color: white;
+  background: var(--yellow);
+  color: var(--white);
   border-color: transparent;
 }
 .primary:hover {
-  background: #c21e35;
+  background: #e5b01f;
   border-color: transparent;
 }
 .wide {
@@ -258,7 +262,7 @@ select {
 }
 .box .wide {
   margin-top: 23px;
-  box-shadow: 0 6px 14px #df233c21;
+  box-shadow: 0 6px 14px #ffc72c33;
 }
 .wide svg {
   transition: transform 0.2s;
@@ -284,7 +288,7 @@ footer svg {
   grid-template-columns: 244px minmax(0, 1fr);
 }
 aside {
-  background: white;
+  background: var(--white);
   height: 100dvh;
   overflow: auto;
   position: sticky;
@@ -303,7 +307,7 @@ aside .brand svg {
 nav button {
   border: none;
   justify-content: start;
-  color: #4c607a;
+  color: #ffffff;
   width: 100%;
   font-size: 14px;
   min-height: 44px;
@@ -317,8 +321,8 @@ nav button:hover {
 .active,
 .soft,
 .red {
-  background: #ffeaec;
-  color: #bd1732;
+  background: #ffc72c;
+  color: #002561;
   border-color: transparent;
 }
 header,
@@ -333,7 +337,7 @@ header,
   gap: 14px;
 }
 header {
-  background: white;
+  background: var(--white);
   padding: 16px 4%;
   border-bottom: 1px solid var(--line);
 }
@@ -379,12 +383,12 @@ h3 {
 .card,
 .action,
 .table {
-  background: white;
+  background: var(--white);
   border-radius: 16px;
-  border: 1px solid #e0e7f0;
+  border: 1px solid #e2e8f0;
   padding: 20px;
   margin: 11px 0;
-  box-shadow: 0 3px 6px #182d4a04;
+  box-shadow: 0 3px 6px #0025610a;
 }
 .live,
 .record {
@@ -404,20 +408,20 @@ h3 {
   overflow-wrap: anywhere;
 }
 .record > svg {
-  color: #8493a7;
+  color: #64748b;
   width: 17px;
 }
 .green {
-  background: #dcf6e9;
-  color: #166645;
+  background: #f4f6f9;
+  color: #003893;
 }
 .amber {
-  background: #fff1d8;
-  color: #955609;
+  background: #ffc72c;
+  color: #002561;
 }
 .blue {
-  background: #e3edff;
-  color: #2352a4;
+  background: #003893;
+  color: #ffffff;
 }
 .stats,
 .actions {
@@ -443,25 +447,25 @@ td {
   border-bottom: 1px solid var(--line);
 }
 tr:first-child {
-  background: #eaf0f8;
+  background: #f4f6f9;
   font-weight: 750;
 }
 .vehicle {
   margin: 22px 0;
   position: relative;
   border-radius: 22px;
-  background: #e6f2fc url(valley.svg) right 78%/50% auto no-repeat;
+  background: #f4f6f9 url(valley.svg) right 78%/50% auto no-repeat;
   overflow: hidden;
 }
 .vehicle > div {
   padding: 32px;
-  background: linear-gradient(90deg, #e6f2fc 50%, transparent 70%);
+  background: linear-gradient(90deg, #f4f6f9 50%, transparent 70%);
 }
 .vehicle h2 {
   margin: 16px 0 6px;
 }
 .vehicle .green {
-  background: white;
+  background: var(--white);
 }
 .actions {
   margin: 20px 0;
@@ -475,13 +479,13 @@ tr:first-child {
 .action svg {
   width: 30px;
   height: 30px;
-  color: var(--red);
+  color: var(--yellow);
 }
 .action.primary {
-  background: var(--red);
+  background: var(--yellow);
 }
 .primary svg {
-  color: white;
+  color: var(--white);
 }
 dialog {
   width: min(94vw, 490px);
@@ -496,7 +500,7 @@ dialog[open] {
   animation: rise 0.25s ease-out;
 }
 dialog::backdrop {
-  background: #0a193766;
+  background: #00256166;
   backdrop-filter: blur(4px);
 }
 dialog h3 {
@@ -511,8 +515,8 @@ dialog h3 {
   background: var(--light);
 }
 .notice {
-  background: #eaf2ff;
-  color: #234569;
+  background: #f4f6f9;
+  color: #002561;
   font-weight: 700;
   border-radius: 12px;
   padding: 14px;
@@ -529,7 +533,7 @@ dialog h3 {
   width: 24px;
   min-height: 24px;
   margin: 0;
-  accent-color: var(--red);
+  accent-color: var(--yellow);
 }
 .pair {
   border-bottom: 1px solid var(--line);
@@ -552,7 +556,7 @@ img {
 .error,
 #calc {
   display: block;
-  color: #bc2136;
+  color: #002561;
   margin-top: 15px;
 }
 output:not(:empty) {
@@ -561,7 +565,7 @@ output:not(:empty) {
   left: 50%;
   transform: translateX(-50%);
   background: var(--ink);
-  color: white;
+  color: var(--white);
   padding: 14px 24px;
   border-radius: 14px;
   z-index: 10;
@@ -581,7 +585,7 @@ output:not(:empty) {
 @media (min-aspect-ratio: 16/10) {
   .art:before {
     background-size: auto 78%;
-    background-color: #e6f2fc;
+    background-color: #f4f6f9;
   }
   .art {
     padding-top: 4vh;
@@ -603,7 +607,7 @@ output:not(:empty) {
     display: none;
     top: 84px;
     height: calc(100dvh - 84px);
-    box-shadow: 5px 15px 35px #14274422;
+    box-shadow: 5px 15px 35px #00256122;
   }
   aside.show {
     display: block;
@@ -746,7 +750,7 @@ output:not(:empty) {
   }
   .vehicle > div {
     padding: 18px;
-    background: linear-gradient(90deg, #e6f2fc 35%, transparent 58%);
+    background: linear-gradient(90deg, #f4f6f9 35%, transparent 58%);
   }
   .vehicle h2 {
     font-size: 20px;
@@ -789,7 +793,7 @@ output:not(:empty) {
   display: block;
   text-align: left;
   min-width: 0;
-  color: #51647e;
+  color: #64748b;
 }
 .count span,
 .refresh {
@@ -805,17 +809,17 @@ output:not(:empty) {
   color: var(--ink);
 }
 .count.selected {
-  border-color: #486a95;
-  background: #edf4ff;
+  border-color: #003893;
+  background: #f4f6f9;
 }
 .count:nth-child(2) svg {
-  color: #15966d;
+  color: #ffc72c;
 }
 .count:nth-child(3) svg {
-  color: #3974de;
+  color: #ffc72c;
 }
 .count:nth-child(4) svg {
-  color: #cb7913;
+  color: #ffc72c;
 }
 .refresh {
   color: var(--muted);
@@ -824,9 +828,9 @@ output:not(:empty) {
 .refresh b {
   width: 8px;
   height: 8px;
-  background: #1aaf82;
+  background: #ffc72c;
   border-radius: 50%;
-  box-shadow: 0 0 0 4px #daf4e8;
+  box-shadow: 0 0 0 4px #ffc72c33;
 }
 .graph h3 {
   margin: 0;
@@ -851,10 +855,10 @@ output:not(:empty) {
   display: block;
   height: 13px;
   border-radius: 5px;
-  background: #edf2f9;
+  background: #f4f6f9;
 }
 .measure b {
-  background: #416ca3;
+  background: #003893;
   transform-origin: left;
   animation: grow 0.45s ease-out;
 }
@@ -867,7 +871,7 @@ output:not(:empty) {
   aside.show + .shade {
     position: fixed;
     inset: 84px 0 0;
-    background: #12243f50;
+    background: #00256166;
     z-index: 3;
   }
 }
@@ -898,4 +902,159 @@ output:not(:empty) {
     font-size: 18px;
   }
 }
-.shade{display:none} @media(max-width:950px){aside.show+.shade{display:block}}
+.shade {
+  display: none;
+}
+@media (max-width: 950px) {
+  aside.show + .shade {
+    display: block;
+  }
+}
+
+/* Kumari Bank corporate palette */
+:root {
+  color: var(--ink);
+  background: var(--light);
+}
+body {
+  color: var(--ink);
+  background: var(--light);
+}
+.login,
+.signin,
+dialog,
+.card,
+.action,
+.table {
+  background: var(--white);
+}
+.art {
+  background: var(--light);
+}
+h1,
+h2,
+h3 {
+  color: var(--blue);
+}
+.brand {
+  color: inherit;
+}
+.layout > aside {
+  background: var(--blue);
+  border-right-color: var(--blue);
+  color: var(--white);
+}
+aside .brand {
+  color: var(--white);
+}
+nav button {
+  color: var(--white);
+}
+nav button:hover {
+  background: var(--navy);
+  color: var(--white);
+}
+nav button.active {
+  background: var(--yellow);
+  color: var(--navy);
+}
+header {
+  background: var(--blue);
+  border-bottom: 3px solid var(--yellow);
+  color: var(--white);
+}
+header .muted,
+header .user small {
+  color: var(--white);
+}
+header .menu,
+header .exit {
+  background: var(--yellow);
+  color: var(--navy);
+  border-color: var(--yellow);
+}
+header .menu:hover,
+header .exit:hover {
+  background: var(--yellow-hover);
+}
+.primary,
+.action.primary {
+  background: var(--yellow);
+  color: var(--navy);
+  border-color: var(--yellow);
+}
+.primary:hover,
+.action.primary:hover {
+  background: var(--yellow-hover);
+  border-color: var(--yellow-hover);
+  color: var(--navy);
+}
+.primary svg,
+.action.primary svg {
+  color: var(--navy);
+}
+.action svg {
+  color: var(--blue);
+}
+.active {
+  background: var(--yellow);
+  color: var(--navy);
+}
+.soft {
+  background: var(--light);
+  color: var(--blue);
+  border-color: var(--line);
+}
+.red,
+.amber {
+  background: var(--yellow);
+  color: var(--navy);
+}
+.green {
+  background: var(--light);
+  color: var(--blue);
+}
+.blue {
+  background: var(--blue);
+  color: var(--white);
+}
+.pill {
+  border: 1px solid var(--line);
+}
+.card,
+.action,
+.table {
+  border-color: var(--line);
+}
+tr:first-child {
+  background: var(--light);
+  color: var(--blue);
+}
+.measure b {
+  background: var(--blue);
+}
+.notice {
+  background: var(--light);
+  color: var(--navy);
+  border-left: 4px solid var(--yellow);
+}
+.tick input {
+  accent-color: var(--blue);
+}
+.error,
+#calc {
+  color: var(--navy);
+}
+.site-footer {
+  display: block;
+  margin-top: 30px;
+  padding: 18px 4%;
+  background: var(--blue);
+  color: var(--white);
+  font-size: 13px;
+}
+@media (max-width: 950px) {
+  aside.show + .shade {
+    background: #00256166;
+  }
+}
