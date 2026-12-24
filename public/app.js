@@ -103,7 +103,7 @@ async function api(q = {}) {
 function login() {
   page = "";
   modal.close();
-  main.innerHTML = `<div class="login"><section class="art">${brand}<h1>Every journey,<br><em>accounted for.</em></h1></section><section class="signin"><div class="box"><small class="pilot"><b></b>Pilot environment</small><h2>Welcome back</h2><p>Choose your role to sign in to Kumari Fleet.</p>
+  main.innerHTML = `<div class="login"><section class="art">${brand}<h1>Every journey,<br><em>accounted for.</em></h1><div class="hero-note">A clearer view of every vehicle, trip and handover.</div></section><section class="signin"><div class="box"><small class="pilot"><b></b>Realistic pilot demo</small><h2>Welcome back</h2><p>Choose your role to explore daily fleet operations.</p>
 ${[0, 4, 5].map((n, i) => `<button class="role ${roleIndex === i ? "chosen" : ""}" onclick="roleIndex=${i};selected=${n};login()"><span class="tile">${icon(["steering-wheel", "shield-check", "shopping-bag"][i].replace("steering-wheel", "car-front"))}</span><span>${users[n].role}<small>${["Log trips, fuel and issues", "Manage fleet and approvals", "Manage suppliers and orders"][i]}</small></span><b></b></button>`).join("")}
 <label>Demo account<select onchange="selected=+this.value">${users.map((a, i) => (a.role === users[selected].role ? `<option value="${i}" ${selected === i ? "selected" : ""}>${a.name} · ${a.branch}</option>` : "")).join("")}</select></label>
 ${button("Sign in " + icon("arrow-right"), "enter()", "", "primary wide")}<footer>${icon("info")} Simulated data only</footer></div></section></div>`;
@@ -155,6 +155,26 @@ const headings = {
   Orders: "Purchase orders",
   StatusLog: "Status log",
 };
+const pageDescriptions = {
+  Live: "See vehicle availability and driver assignments at a glance.",
+  Dashboard: "Track distance, cost, utilization and delivery performance.",
+  Alerts: "Prioritize the items that need attention across your fleet.",
+  Approvals: "Review requests and movements waiting for a decision.",
+  Movements: "Monitor protected transfers from approval through handover.",
+  Vehicles: "Keep vehicle details, documents and service dates current.",
+  Drivers: "Manage driver profiles, assignments and license status.",
+  Trips: "Review trip activity, distance and open journeys.",
+  Fuel: "Follow fuel usage and receipt records by vehicle.",
+  Issues: "Track reported vehicle issues and their resolution.",
+  Maintenance: "Plan service work and review fleet maintenance spend.",
+  Tickets: "Keep traffic tickets and payment status in view.",
+  Requests: "Review purchase requests and approval progress.",
+  Orders: "Manage supplier orders and delivery follow-up.",
+  Suppliers: "Maintain approved suppliers and contact details.",
+  StatusLog: "Review the history of vehicle and driver status changes.",
+  Settings: "Adjust operating thresholds for the pilot workspace.",
+  Approvers: "Manage who can approve requests and secure movements.",
+};
 const heading = (k) => headings[k] || k,
   driver = () => u.role === "Driver",
   admin = () => u.role === "Admin";
@@ -171,7 +191,7 @@ function render() {
     : admin()
       ? Object.keys(nav).slice(1)
       : ["Orders", "Requests", "Suppliers"];
-  main.innerHTML = `<div class="layout"><aside>${brand}<nav>${list.map((k) => button(heading(k), "go('" + k + "')", nav[k], page === k ? "active" : "")).join("")}</nav></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="muted">${icon("calendar-days")} ${dateLabel(today(db))} · Pilot</div><div class="user"><b>${esc(u.name)}</b><small>${u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Bank Limited · Kumari Fleet · Simulated pilot</footer></article></div>`;
+  main.innerHTML = `<div class="layout"><aside>${brand}<div class="workspace-label">FLEET OPERATIONS</div><nav>${list.map((k) => button(heading(k), "go('" + k + "')", nav[k], page === k ? "active" : "")).join("")}</nav><div class="side-note"><span class="pulse"></span><span><b>Pilot workspace</b><small>Simulated operational data</small></span></div></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="top-date">${icon("calendar-days")} ${dateLabel(today(db))}<span class="top-chip">Pilot demo</span></div><div class="user"><b>${esc(u.name)}</b><small>${u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Fleet <span>·</span> Simulated pilot workspace <span>·</span> For demonstration</footer></article></div>`;
   $(".exit").title = "Sign out";
   refreshContent();
 }
@@ -200,7 +220,7 @@ function refreshContent() {
   $("#body").innerHTML =
     k === "Home"
       ? home()
-      : `<div class="bar"><h2>${heading(k)}</h2>${create ? button("New " + singular(k), "openForm('" + k + "')", "plus") : ""}</div>
+      : `<div class="bar page-head"><div class="page-title"><span class="eyebrow">FLEET OPERATIONS</span><h2>${heading(k)}</h2><p>${pageDescriptions[k] || "Manage this area of the fleet workspace."}</p></div>${create ? button("New " + singular(k), "openForm('" + k + "')", "plus") : ""}</div>
 <div class="filters">${branchable ? `<select aria-label="Branch" onchange="branch=this.value;refreshContent()"><option value="">All branches</option>${choose(branches, branch)}</select>` : ""}
 ${k === "Dashboard" ? `<label>From<input type="date" value="${from || dt(7)}" onchange="from=this.value;refreshContent()"></label><label>To<input type="date" value="${to || today(db)}" onchange="to=this.value;refreshContent()"></label>` : ""}
 ${k === "Movements" ? `<select onchange="filter=this.value;refreshContent()"><option value="">Today & outstanding</option>${choose(["All dates", "Scheduled", "In Transit", "Delivered", "Overdue", "Incident"], filter)}</select>` : ""}</div>
