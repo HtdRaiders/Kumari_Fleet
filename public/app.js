@@ -74,7 +74,7 @@ let positions = [],
   pointLoad = 0;
 function sharing(t) {
   if (t?.category !== "Regular" || !privateFleet) return "";
-  return `<section class="card"><b>Trip location</b><p id="gps-status">${gps.active ? gps.status() : "Optional · Only the admin can see your latest position. Sharing stops when this page is hidden."}</p>${gps.active ? button("Stop sharing", "gps.stop()", "map-pin-off", "wide soft") : button("Share location", "gps.start()", "map-pin", "wide primary")}</section>`;
+  return `<section class="card"><b>Trip location</b><p id="gps-status">${gps.active ? gps.status() : "Optional · Your branch reviewers and the Fleet Manager can see your latest position. Sharing stops when this page is hidden."}</p>${gps.active ? button("Stop sharing", "gps.stop()", "map-pin-off", "wide soft") : button("Share location", "gps.start()", "map-pin", "wide primary")}</section>`;
 }
 function locationPanel() {
   const sample = [
@@ -83,6 +83,8 @@ function locationPanel() {
     ["Puja Gurung", 27.7, 83.46, "Butwal"],
     ["Ramesh Lama", 27.68, 84.43, "Bharatpur"],
     ["Sunita Limbu", 26.64, 87.99, "Birtamod"],
+    ["Bikash Yadav", 27.02, 84.87, "Birgunj"],
+    ["Suman Shrestha", 27.69, 85.28, "Head Office"],
   ].map(([driver, lat, lng, city]) => ({ driver, lat, lng, city }));
   const points = (privateFleet ? positions : sample).filter((p) => {
     const d = db.Drivers.find((x) => x.name === p.driver);
@@ -131,9 +133,14 @@ async function refreshMap() {
 
 async function api(q = {}) {
   if (location.protocol === "file:") {
-    let all = expandPilot(JSON.parse(localStorage.pilot || "null") || seed());
+    if (q.login != null && !(await demoPasswordMatches(q.access)))
+      throw Error("Incorrect demo password.");
+    const stored = JSON.parse(localStorage.pilot || "null");
+    const migrated = !stored?.approvalPilot;
+    let all = expandPilot(stored || seed());
     if (q.logout) {
-      sessionStorage.clear();
+      sessionStorage.removeItem("uid");
+      u = null;
       return;
     }
     if (q.login != null) {
@@ -142,12 +149,12 @@ async function api(q = {}) {
         !all.Drivers.some((a) => a.name === users[q.login].name)
       )
         throw Error("Driver profile removed. Choose another account.");
-      sessionStorage.uid = q.login;
+      u = users[q.login];
     }
-    u = users[sessionStorage.uid];
+
     if (!u) return login();
     if (q.key) save(all, u, q);
-    localStorage.pilot = JSON.stringify(all);
+    if (q.key || migrated) localStorage.pilot = JSON.stringify(all);
     db = view(all, u);
     return;
   }
@@ -193,22 +200,45 @@ function updateClock() {
   clock.lastElementChild.textContent = stamp.slice(11) + " NPT";
 }
 function login() {
+  u = null;
   page = "";
   modal.close();
+  modal.innerHTML = "";
+  breakdown = [];
+  positions = [];
+  db = null;
   main.innerHTML = `<div class="login"><section class="art">${brand}<h1>Every journey,<br><em>accounted for.</em></h1><div class="hero-note">A clearer view of every vehicle, trip and handover.</div></section><section class="signin"><div class="box"><small class="pilot"><b></b>Pilot demo</small><h2>Welcome back</h2><p>Choose your role to explore daily fleet operations.</p>
 ${[0, 4, 5].map((n, i) => `<button class="role ${roleIndex === i ? "chosen" : ""}" onclick="roleIndex=${i};selected=${n};login()"><span class="tile">${icon(["steering-wheel", "shield-check", "shopping-bag"][i].replace("steering-wheel", "car-front"))}</span><span>${users[n].role}<small>${["Log trips, fuel and issues", "Manage fleet and approvals", "Manage suppliers and orders"][i]}</small></span><b></b></button>`).join("")}
-<label>${privateFleet ? "Account" : "Demo account"}<select onchange="selected=+this.value">${users.map((a, i) => (a.role === users[selected].role ? `<option value="${i}" ${selected === i ? "selected" : ""}>${a.name} · ${a.branch}</option>` : "")).join("")}</select></label>
-${privateFleet ? '<label>Private access key<input id="access" type="password" autocomplete="current-password"></label>' : ""}
-${button("Sign in " + icon("arrow-right"), "enter()", "", "primary wide")}<footer>${icon("info")} ${privateFleet ? "Private pilot · Optional live GPS" : "Simulated data only"}</footer>${nepalClock()}</div></section></div>`;
+<label>${privateFleet ? "Account" : "Demo account"}<select onchange="selected=+this.value">${users.map((a, i) => (a.role === users[selected].role ? `<option value="${i}" ${selected === i ? "selected" : ""}>${a.branch} · ${a.position ? a.position + " · " : ""}${a.name}</option>` : "")).join("")}</select></label>
+<form id="signin-form" onsubmit="event.preventDefault();enter()">
+<label for="access">${privateFleet ? "Private access key" : "Password"}</label>
+<div class="password-wrap"><input id="access" type="password" required autocomplete="current-password" placeholder="${privateFleet ? "Enter your access key" : "Enter demo password"}"><button type="button" onclick="togglePassword(this)">Show</button></div>
+<p id="login-error" role="alert"></p>
+<button class="primary wide" type="submit">Sign in ${icon("arrow-right")}</button></form><footer>${icon("info")} ${privateFleet ? "Private pilot · Optional live GPS" : "Simulated data only"}</footer>${nepalClock()}</div></section></div>`;
   updateClock();
   draw();
 }
+function togglePassword(btn) {
+  const input = $("#access");
+  input.type = input.type === "password" ? "text" : "password";
+  btn.textContent = input.type === "password" ? "Show" : "Hide";
+}
 async function enter() {
+  const form = $("#signin-form"),
+    submit = form.querySelector('[type="submit"]');
+  if (submit.disabled) return;
+  submit.disabled = true;
+  $("#login-error").textContent = "";
   try {
-    await api({ login: selected, access: $("#access")?.value });
+    await api({ login: selected, access: $("#access").value });
     go("Home");
   } catch (e) {
-    toast(e.message);
+    if (form.isConnected) {
+      $("#login-error").textContent = e.message;
+      $("#access").select();
+    } else toast(e.message);
+  } finally {
+    submit.disabled = false;
   }
 }
 async function logout() {
@@ -278,31 +308,122 @@ const heading = (k) => headings[k] || k,
   admin = () => u.role === "Admin";
 function go(k) {
   if (!u) return;
-  page = k === "Home" && !driver() ? (admin() ? "Live" : "Orders") : k;
+  page = k === "Home" && !driver() ? (admin() ? "Approvals" : "Orders") : k;
   branch = filter = from = to = supplierFilter = focusVehicle = "";
   render();
   scrollTo(0, 0);
 }
 function render() {
   let list = driver()
-    ? ["Home", "Trips", "Fuel", "Issues", "Tickets"]
+    ? ["Home", "Movements", "Requests", "Trips", "Fuel", "Issues", "Tickets"]
     : admin()
-      ? Object.keys(nav).slice(1)
+      ? u.reviewOnly
+        ? [
+            "Approvals",
+            "Live",
+            "Locations",
+            "Dashboard",
+            "Alerts",
+            "Movements",
+            "Vehicles",
+            "Drivers",
+            "Trips",
+            "Fuel",
+            "Issues",
+            "Maintenance",
+            "Tickets",
+            "Requests",
+            "Orders",
+            "StatusLog",
+          ]
+        : [
+            "Approvals",
+            ...Object.keys(nav)
+              .slice(1)
+              .filter((k) => k !== "Approvals"),
+          ]
       : ["Orders", "Requests", "Suppliers"];
-  main.innerHTML = `<div class="layout"><aside>${brand}<div class="workspace-label">FLEET OPERATIONS</div><nav>${list.map((k) => button(heading(k), "go('" + k + "')", nav[k], page === k ? "active" : "")).join("")}</nav><div class="side-note"><span class="pulse"></span><span><b>Pilot workspace</b><small>${privateFleet ? "Private access" : "Simulated operational data"}</small></span></div></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="top-date">${icon("calendar-days")} ${nepalClock()}<span class="top-chip">Pilot demo</span></div><div class="user"><b>${esc(u.name)}</b><small>${u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Fleet <span>·</span> ${privateFleet ? "Private pilot workspace" : "Simulated pilot workspace"} <span>·</span> For demonstration</footer></article></div>`;
+  main.innerHTML = `<div class="layout"><aside>${brand}<div class="workspace-label">FLEET OPERATIONS</div><nav>${list.map((k) => button(heading(k), "go('" + k + "')", nav[k], page === k ? "active" : "")).join("")}</nav><div class="side-note"><span class="pulse"></span><span><b>Pilot workspace</b><small>${privateFleet ? "Private access" : "Simulated operational data"}</small></span></div></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="top-date">${icon("calendar-days")} ${nepalClock()}<span class="top-chip">Pilot demo</span></div><div class="user"><b>${esc(u.name)}</b><small>${u.position || u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Fleet <span>·</span> ${privateFleet ? "Private pilot workspace" : "Simulated pilot workspace"} <span>·</span> For demonstration</footer></article></div>`;
   updateClock();
   $(".exit").title = "Sign out";
   refreshContent();
 }
 const pill = (s) =>
   `<span class="pill ${["Incident", "Overdue", "Critical", "Rejected", "Expired", "Unpaid"].includes(s) ? "red" : ["Driving", "In Transit", "Ordered"].includes(s) ? "blue" : ["Idle", "Delivered", "Approved", "Paid", "Resolved", "Closed"].includes(s) ? "green" : "amber"}">${esc(s)}</span>`;
+function requestTools(d) {
+  const mine = [...db.Movements, ...db.Requests].filter(
+    (x) => x.requestedBy === u.name,
+  );
+  const count = mine.filter((x) => x.approval === "Pending").length;
+  return `<section class="card driver-requests"><div class="bar"><h3>My requests</h3>${pill(count + " pending")}</div>
+  <div class="request-tools">${d.authorized === "Yes" ? button("Request secure movement", "openForm('Movements')", "shield-check", "soft") : ""}${button("Request purchase", "openForm('Requests')", "clipboard-list", "soft")}</div>
+  ${["Movements", "Requests"]
+    .map(
+      (k) =>
+        `<button class="history-link" onclick="go('${k}')">${heading(k)} ${icon("chevron-right")}</button>` +
+        db[k]
+          .filter((x) => x.requestedBy === u.name)
+          .slice(-2)
+          .reverse()
+          .map((x) => cards(k, [x]))
+          .join(""),
+    )
+    .join("")}</section>`;
+}
+function approvalControls(k, x) {
+  if (!admin() || x.approval !== "Pending") return "";
+  if (!allowed(db, u, x, k))
+    return "<p>No active approval authority for this item.</p>";
+  return `<label>Comment (optional)<textarea id="comment" rows="2"></textarea></label><div class="row">${["Approved", "Rejected"].map((action, i) => button(i ? "Reject" : "Approve", `submitData({key:'Decision',id:${x.id},target:'${k}',action:'${action}',values:{comment:$('#comment').value}})`, i ? "x" : "check", i ? "danger" : "primary")).join("")}</div>`;
+}
+function reviewDecision(k, id, action) {
+  const x = db[k].find((a) => a.id === id);
+  const approve = action === "Approved";
+  popup(`<h3>${approve ? "Approve" : "Reject"} ${k === "Requests" ? "purchase" : "secure movement"}?</h3><b>${esc(x.item || x.reference)}</b><p>${esc(x.requestedBy)} · ${esc(x.branch)}</p>
+  <label>Comment (optional)<textarea id="comment" rows="3"></textarea></label>
+  ${button(approve ? "Confirm approval" : "Confirm rejection", `submitData({key:'Decision',id:${id},target:'${k}',action:'${action}',values:{comment:$('#comment').value}})`, approve ? "check" : "x", approve ? "primary wide" : "danger wide")}
+  ${button("Cancel", "modal.close()", "", "soft wide")}<strong class="error"></strong>`);
+}
+function inbox() {
+  const groups = ["Movements", "Requests"];
+  const all = groups.flatMap((k) => db[k].filter(match).map((x) => ({ x, k })));
+  const pending = all
+    .filter(({ x }) => x.approval === "Pending")
+    .sort(
+      (a, b) =>
+        Number(b.x.urgency === "Urgent") - Number(a.x.urgency === "Urgent") ||
+        b.x.date.localeCompare(a.x.date),
+    );
+  const recent = all
+    .filter(({ x }) => x.approval !== "Pending")
+    .sort((a, b) =>
+      (b.x.approvalDate || "").localeCompare(a.x.approvalDate || ""),
+    )
+    .slice(0, 8);
+  return `<section class="inbox-summary"><div><strong>${pending.length}</strong> pending · ${esc(branch || (u.reviewOnly ? u.branch : "All branches"))}</div><span>${pending.filter((a) => a.k === "Movements").length} secure movements · ${pending.filter((a) => a.k === "Requests").length} purchases</span></section>
+  ${
+    pending
+      .map(
+        ({
+          x,
+          k,
+        }) => `<section class="card approval-item"><div><small>${k === "Requests" ? "Purchase request #" + x.id : "Secure movement"} · ${esc(x.branch)}</small><h3>${esc(x.item || x.reference)}</h3>
+  <b>${k === "Requests" ? esc(x.urgency) + " · " + cash(x.estimate) + " · Qty " + x.quantity : esc(x.type) + " · " + esc(x.valueBand) + " band · To " + esc(x.to)}</b>
+  <p>${k === "Requests" ? esc(x.reason) : "Planned departure · " + esc(x.plannedDeparture.replace("T", " ")) + " NPT"}</p><p>Requested by ${esc(x.requestedBy)} · ${esc(x.date.replace("T", " ").slice(0, 16))}</p></div>
+  <div class="decision-actions">${button("Details", `detail('${k}',${x.id})`, "", "soft")}${allowed(db, u, x, k) ? button("Approve", `reviewDecision('${k}',${x.id},'Approved')`, "check") + button("Reject", `reviewDecision('${k}',${x.id},'Rejected')`, "x", "danger") : "<small>Outside your approval scope</small>"}</div></section>`,
+      )
+      .join("") || '<div class="card">No decisions pending.</div>'
+  }
+  <h3>Recent decisions</h3>${recent.map(({ x, k }) => cards(k, [x])).join("") || empty}`;
+}
+
 function home() {
   let { d, v, t, m } = context(db, u);
   return `<h2>Hello, ${esc(d.name.split(" ")[0])}</h2><p>${d.branch} · Employee ID ${esc(d.employeeId)}</p><div class="vehicle"><div>${pill(d.status)}<h2>${esc(v.model)}</h2><b>${esc(v.plate)}</b><p>${fmt(v.odometer)} km · ${v.fuel}</p></div></div>
 ${sharing(t)}
 ${t ? `<div class="card"><b>${esc(t.from)} → ${esc(t.to)}</b><p>${t.purpose} · Started ${t.start.slice(11, 16)} · ${fmt(t.startOdometer)} km</p></div>` : ""}
 ${m ? `<div class="card">${pill(state(db, m))} ${esc(m.reference)} <div class="row">${!t ? button("Confirm handover", "openForm('Confirm')", "check") : ""}${button("Incident", "openForm('Incident')", "siren", "soft")}</div></div>` : ""}
-<div class="actions">${[t ? "End" : "Start", "Fuel", "Problem", "Ticket"].map((k, i) => button([t ? "End trip" : "Start trip", "Add fuel", "Report a problem", "Add traffic ticket"][i], "openForm('" + k + "')", ["route", "fuel", "triangle-alert", "ticket"][i], i ? "action" : "action primary")).join("")}</div><h3>Recent trips</h3>${cards("Trips", db.Trips.slice(-3).reverse())}`;
+<div class="actions">${[t ? "End" : "Start", "Fuel", "Problem", "Ticket"].map((k, i) => button([t ? "End trip" : "Start trip", "Add fuel", "Report a problem", "Add traffic ticket"][i], "openForm('" + k + "')", ["route", "fuel", "triangle-alert", "ticket"][i], i ? "action" : "action primary")).join("")}</div>${requestTools(d)}<h3>Recent trips</h3>${cards("Trips", db.Trips.slice(-3).reverse())}`;
 }
 function choose(arr, value) {
   return arr
@@ -314,22 +435,27 @@ function choose(arr, value) {
 }
 function refreshContent() {
   let k = page,
-    branchable = [
-      "Live",
-      "Locations",
-      "Alerts",
-      "Dashboard",
-      "Movements",
-      "Orders",
-      "Requests",
-      "Drivers",
-      "Vehicles",
-    ].includes(k),
-    create =
-      (admin() && adminEntry[k]) ||
-      (!driver() &&
-        schema[k] &&
-        !["Issues", "Tickets", "Settings"].includes(k));
+    branchable =
+      !driver() &&
+      !u.reviewOnly &&
+      [
+        "Approvals",
+        "Live",
+        "Locations",
+        "Alerts",
+        "Dashboard",
+        "Movements",
+        "Orders",
+        "Requests",
+        "Drivers",
+        "Vehicles",
+      ].includes(k),
+    create = driver()
+      ? k === "Requests" ||
+        (k === "Movements" && db.Drivers[0].authorized === "Yes")
+      : !u.reviewOnly &&
+        ((admin() && adminEntry[k]) ||
+          (schema[k] && !["Issues", "Tickets", "Settings"].includes(k)));
   $("#body").innerHTML =
     k === "Home"
       ? home()
@@ -358,7 +484,7 @@ ${
         )}</select><label>From<input type="date" value="${from || dt(7)}" onchange="from=this.value;refreshContent()"></label><label>To<input type="date" value="${to || today(db)}" onchange="to=this.value;refreshContent()"></label><button class="soft" onclick="go('Dashboard')">Reset filters</button>`
     : ""
 }
-${k === "Movements" ? `<select onchange="filter=this.value;refreshContent()"><option value="">Today & outstanding</option>${choose(["All dates", "Scheduled", "In Transit", "Delivered", "Overdue", "Incident"], filter)}</select>` : ""}</div>
+${k === "Movements" && !driver() ? `<select onchange="filter=this.value;refreshContent()"><option value="">Today & outstanding</option>${choose(["All dates", "Scheduled", "In Transit", "Delivered", "Overdue", "Incident"], filter)}</select>` : ""}</div>
 ${content(k)}`;
   draw();
 }
@@ -648,19 +774,9 @@ function content(k) {
     );
   if (k === "Dashboard") return metrics();
   if (k === "Alerts") return alerts();
-  if (k === "Approvals")
-    return ["Requests", "Movements"]
-      .map(
-        (a) =>
-          "<h3>" +
-          heading(a) +
-          "</h3>" +
-          cards(
-            a,
-            db[a].filter((x) => x.approval === "Pending"),
-          ),
-      )
-      .join("");
+  if (k === "Approvals") return inbox();
+  if (k === "Movements" && driver())
+    return cards(k, db.Movements.slice().reverse());
   if (k === "Movements") {
     let priority = (x) => ({ Incident: 0, Overdue: 1 })[state(db, x)] ?? 2;
     return cards(
@@ -695,7 +811,10 @@ function cards(k, rows) {
             "Pilot settings",
           status =
             k === "Movements"
-              ? state(db, x)
+              ? x.approval !== "Approved" ||
+                (!x.actualDeparture && state(db, x) === "Scheduled")
+                ? x.approval
+                : state(db, x)
               : k === "Orders" && lateOrder(x)
                 ? "Overdue"
                 : x.approval || x.status || x.newStatus;
@@ -703,6 +822,7 @@ function cards(k, rows) {
           [
             x.date || x.timestamp || x.plannedDeparture,
             x.plate || (x.vehicle !== name && x.vehicle),
+            x.approvedBy && "Decision by " + x.approvedBy,
             x.employeeId,
             x.defaultVehicle,
             x.supplier,
@@ -734,6 +854,7 @@ function popup(html) {
 function detail(k, id) {
   let x = db[k].find((x) => x.id === id),
     edit =
+      !u.reviewOnly &&
       !driver() &&
       schema[k] &&
       !["Requests", "Movements", "Fuel"].includes(k) &&
@@ -745,11 +866,11 @@ function detail(k, id) {
         `<div class="pair">${title(a)}<b>${String(b).startsWith("data:image/") ? `<img src="${esc(b)}">` : String(b).startsWith("data:application/pdf") ? `<a href="${esc(b)}" download="attachment.pdf">Download PDF</a>` : esc(typeof b === "boolean" ? (b ? "Yes" : "No") : a === "status" && k === "Movements" ? state(db, x) : b).replace(/(\d)T(\d)/, "$1 $2")}</b></div>`,
     )
     .join("")}
-${k === "Requests" && x.approval === "Approved" && !db.Orders.some((o) => String(o.request) === String(id) && o.status !== "Cancelled") ? button("Create purchase order", "orderFor(" + id + ")", "package", "primary wide") : ""}
+${!driver() && !u.reviewOnly && k === "Requests" && x.approval === "Approved" && !db.Orders.some((o) => String(o.request) === String(id) && o.status !== "Cancelled") ? button("Create purchase order", "orderFor(" + id + ")", "package", "primary wide") : ""}
 ${edit ? button("Edit " + singular(k), "openForm('" + k + "'," + id + ")", "pencil", "wide") : ""}
 ${k === "Orders" && edit ? button("Record delivery", "openForm('Delivery'," + id + ")", "package-check", "primary wide") + button("Cancel order", "cancelOrder(" + id + ")", "", "soft wide") : ""}
-${admin() && removable.includes(k) ? button("Delete record", "confirmRemoval('" + k + "'," + id + ")", "trash-2", "danger wide") : ""}
-${admin() && x.approval === "Pending" ? (allowed(db, u, x, k) ? `<label>Comment<textarea id="comment"></textarea></label><div class="row">${["Approved", "Rejected"].map((a, i) => button(i ? "Reject" : "Approve", `submitData({key:'Decision',id:${id},target:'${k}',action:'${a}',values:{comment:$('#comment').value}})`, "", i ? "soft" : "primary")).join("")}</div>` : "<p>No active approval authority.</p>") : ""}<strong class="error"></strong>`);
+${admin() && !u.reviewOnly && removable.includes(k) ? button("Delete record", "confirmRemoval('" + k + "'," + id + ")", "trash-2", "danger wide") : ""}
+${approvalControls(k, x)}<strong class="error"></strong>`);
 }
 function confirmRemoval(k, id) {
   const x = db[k].find((a) => a.id === id);
@@ -860,6 +981,17 @@ function openForm(k, id) {
 <form>${start ? field("purpose", purposes) + '<div id="dest">' + field("to", "text") + "</div>" : fields((admin() && !id && adminEntry[k]) || schema[k], x || (k === "Delivery" ? { actualDate: today(db) } : admin() && ["Fuel", "Issues"].includes(k) ? { date: now(db).slice(0, 16) } : {}), !!x)}
 <div id="calc"></div><strong class="error"></strong><button class="primary wide">${start ? "All good, start trip" : k === "End" ? "End trip" : "Save"}</button></form>${start ? button("Report a problem", "openForm('Problem')", "triangle-alert", "wide") : ""}`);
   let f = $("form");
+  if (driver() && ["Requests", "Movements"].includes(k)) {
+    const origin = f.elements.namedItem(k === "Movements" ? "from" : "branch");
+    origin.innerHTML = choose([d.branch], d.branch);
+    if (k === "Requests") {
+      f.elements.vehicle.value = v.plate;
+    }
+    if (k === "Movements")
+      f.elements.to.innerHTML =
+        '<option value="">Select branch…</option>' +
+        choose(branches.filter((a) => a !== d.branch));
+  }
   if (admin() && !id && adminEntry[k]) {
     f.elements.driver.onchange = () => {
       const profile = db.Drivers.find(
@@ -946,9 +1078,21 @@ async function submitData(q) {
     await api(q);
     modal.close();
     render();
-    toast(q.action === "Delete" ? "Record deleted" : "Saved successfully");
+    toast(
+      q.key === "Decision"
+        ? q.action + " by " + u.name
+        : driver() && ["Movements", "Requests"].includes(q.key)
+          ? "Submitted for approval"
+          : q.action === "Delete"
+            ? "Record deleted"
+            : "Saved successfully",
+    );
   } catch (e) {
     $(".error").textContent = e.message;
+    if (q.key === "Decision") {
+      await api();
+      refreshContent();
+    }
   }
 }
 function alerts() {
@@ -1181,7 +1325,8 @@ function metrics() {
     )
   );
 }
-if (sessionStorage.token || sessionStorage.uid != null)
+sessionStorage.removeItem("uid");
+if (location.protocol !== "file:" && sessionStorage.token)
   api()
     .then(() => go("Home"))
     .catch(() => login());
@@ -1217,6 +1362,7 @@ setInterval(async () => {
           "Alerts",
           "Movements",
           "Approvals",
+          "Requests",
           "Home",
           "Dashboard",
         ].includes(page)

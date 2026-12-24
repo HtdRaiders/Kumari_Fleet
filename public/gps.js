@@ -29,7 +29,7 @@ const gps = (() => {
       return toast("Open the secure HTTPS website to share GPS.");
     if (
       !confirm(
-        "Share your current phone location with the fleet admin during this regular trip? Keep this page visible. Stop at any time. Only the latest location is held for up to two minutes.",
+        "Share your current phone location with your branch reviewers and the Fleet Manager during this regular trip? Keep this page visible. Stop at any time. Only the latest location is held for up to two minutes.",
       )
     )
       return;

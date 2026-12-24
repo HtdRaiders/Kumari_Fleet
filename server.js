@@ -1,7 +1,14 @@
 const http = require("node:http"),
   fs = require("node:fs"),
   { randomUUID } = require("node:crypto"),
-  { users, seed, view, save, expandPilot } = require("./public/model");
+  {
+    demoPasswordMatches,
+    users,
+    seed,
+    view,
+    save,
+    expandPilot,
+  } = require("./public/model");
 let db = fs.existsSync("pilot.json")
     ? JSON.parse(fs.readFileSync("pilot.json"))
     : seed(),
@@ -84,6 +91,8 @@ http
         return res.end("{}");
       }
       if (Number.isInteger(q.login) && users[q.login]) {
+        if (!keys && !(await demoPasswordMatches(q.access)))
+          throw Error("Incorrect demo password.");
         token = randomUUID();
         u = users[q.login];
         if (
@@ -144,7 +153,16 @@ http
               age: Date.now() - point.at,
             }))
           : [];
-      res.end(JSON.stringify({ token, u, db: snapshot, points }));
+      const visiblePoints = u.reviewOnly
+        ? points.filter((p) =>
+            snapshot.Trips.some(
+              (t) => t.id === p.trip && t.driver === p.driver,
+            ),
+          )
+        : points;
+      res.end(
+        JSON.stringify({ token, u, db: snapshot, points: visiblePoints }),
+      );
     } catch (e) {
       res.statusCode = 400;
       res.end(JSON.stringify({ error: e.message }));

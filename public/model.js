@@ -1,3 +1,17 @@
+// Shared access prompt for simulated data only. Private GPS uses per-user credentials.
+async function demoPasswordMatches(value) {
+  if (typeof value !== "string" || !value) return false;
+  const bytes = await globalThis.crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(value),
+  );
+  return (
+    Array.from(new Uint8Array(bytes), (b) =>
+      b.toString(16).padStart(2, "0"),
+    ).join("") ===
+    "07cbefa024bef392178d8e3a067b27a86c9135c30120db7860875b384a75cae2"
+  );
+}
 const branches = [
     "Head Office",
     "Maharajgunj Branch",
@@ -8,6 +22,7 @@ const branches = [
     "Bharatpur Branch",
     "Patan Branch",
     "Birtamod Branch",
+    "Birgunj Branch",
   ],
   [H, M, L] = branches,
   names = [
@@ -23,6 +38,7 @@ const branches = [
     "Ramesh Lama",
     "Nabin Shakya",
     "Sunita Limbu",
+    "Bikash Yadav",
   ],
   users = names.map((name, i) => ({
     name,
@@ -30,6 +46,126 @@ const branches = [
     branch: i >= 6 ? branches[i - 3] : [M, L][i] || H,
     email: i === 4 ? "admin@kumari.example" : "pilot" + i + "@kumari.example",
   }));
+users[4].position = "Fleet Manager";
+users[4].branch = "All branches";
+const branchManagers = [
+  "Kabita KC",
+  "Gopal Rana",
+  "Manoj Rai",
+  "Sandhya Thapa",
+  "Bina Gurung",
+  "Saroj Joshi",
+  "Amit Shrestha",
+  "Rekha Shah",
+  "Priya Singh",
+];
+const reviewers = [
+  ...branches.slice(1).map((branch, i) => ({
+    name: branchManagers[i],
+    branch,
+    position: "Branch Manager",
+    email: "bm" + (i + 1) + "@kumari.example",
+  })),
+  ...["Arun Karki", "Sabina Lama", "Rohit Nepal"].map((name, i) => ({
+    name,
+    branch: H,
+    position: "Logistics Department",
+    email: "ho" + (i + 1) + "@kumari.example",
+  })),
+].map((x) => ({ ...x, role: "Admin", reviewOnly: true }));
+users.push(...reviewers);
+function approvalPilot(db) {
+  if (db.approvalPilot) return db;
+  function insert(key, record) {
+    const id =
+      Math.max(db.sequences?.[key] || 0, ...db[key].map((x) => x.id)) + 1;
+    db[key].push({ ...record, id });
+  }
+  for (const reviewer of reviewers) {
+    if (!db.Approvers.some((a) => a.email === reviewer.email))
+      insert("Approvers", {
+        scope: reviewer.branch,
+        email: reviewer.email,
+        role: reviewer.position,
+        applies: "Both",
+        active: "Yes",
+      });
+  }
+  const branch = "Birgunj Branch",
+    name = "Bikash Yadav";
+  let plate = "NA 8 CHA 9201";
+  while (db.Vehicles.some((v) => v.plate === plate)) plate += "A";
+  let employeeId = "EMP-1011";
+  while (db.Drivers.some((d) => d.employeeId === employeeId)) employeeId += "B";
+  if (!db.Drivers.some((d) => d.name === name)) {
+    insert("Drivers", {
+      name,
+      employeeId,
+      branch,
+      phone: "9800002199",
+      locationType: "Branch",
+      defaultVehicle: plate,
+      license: "SIM-4399",
+      licenseExpiry: dt(-180),
+      employment: "Active",
+      authorized: "Yes",
+      status: "Idle",
+    });
+    insert("Vehicles", {
+      plate,
+      model: "Tata Safari",
+      type: "SUV",
+      fuel: "Diesel",
+      year: 2024,
+      branch,
+      locationType: "Branch",
+      assignedDriver: name,
+      odometer: 18500,
+      status: "Idle",
+      lastChange: stamp(1),
+      serviceDate: dt(-50),
+      serviceKm: 20000,
+      insuranceExpiry: dt(-120),
+      registrationExpiry: dt(-190),
+    });
+    let reference = "SM-BIR-201";
+    while (db.Movements.some((m) => m.reference === reference))
+      reference += "B";
+    insert("Movements", {
+      branch,
+      from: branch,
+      to: H,
+      type: "Cash",
+      valueBand: "Medium",
+      reference,
+      requestedBy: name,
+      date: stamp(1 / 24),
+      plannedDeparture: stamp(-2 / 24).slice(0, 16),
+      plannedArrival: stamp(-7 / 24).slice(0, 16),
+      escorts: "Pilot escort 21",
+      approval: "Pending",
+      status: "Scheduled",
+      incident: false,
+    });
+    insert("Requests", {
+      branch,
+      vehicle: plate,
+      item: "Replacement spare tire",
+      category: "Tires",
+      reason: "Replace worn spare tire",
+      urgency: "Urgent",
+      estimate: 7600,
+      quantity: 1,
+      date: stamp(2 / 24),
+      requestedBy: name,
+      approval: "Pending",
+      preferredSupplier: firms[4],
+    });
+  }
+  db.approvalPilot = true;
+  return db;
+}
+
 const opts = (s) => s.split("|"),
   purposes = opts(
     "Site visit|Cash transfer|Gold or valuables transfer|Staff pickup|Office supplies|Document delivery|Other",
@@ -457,7 +593,7 @@ function seed() {
   return expandPilot(db);
 }
 function expandPilot(db) {
-  if (db.expandedPilot) return db;
+  if (db.expandedPilot) return approvalPilot(db);
   const add = (key, record) => {
     record.id = db[key].length + 1;
     db[key].push(record);
@@ -747,7 +883,7 @@ function expandPilot(db) {
     },
   );
   db.expandedPilot = true;
-  return db;
+  return approvalPilot(db);
 }
 
 function context(db, u) {
@@ -774,11 +910,13 @@ function state(db, m) {
       : m.status;
 }
 function allowed(db, u, r, k) {
+  if (u.role !== "Admin" || (u.reviewOnly && r.branch !== u.branch))
+    return false;
   return db.Approvers.some(
     (a) =>
       a.active === "Yes" &&
       a.email === u.email &&
-      a.role === u.role &&
+      a.role === (u.reviewOnly ? u.position : u.role) &&
       ["All", r.branch].includes(a.scope) &&
       [
         "Both",
@@ -791,11 +929,53 @@ function available(db, d, m) {
     d?.authorized === "Yes" &&
     m.approval === "Approved" &&
     m.from === d.branch &&
+    (!db.Drivers.some((x) => x.name === m.requestedBy) ||
+      m.requestedBy === d.name) &&
     !m.actualDeparture &&
     !m.incident
   );
 }
 function view(db, u) {
+  if (u.reviewOnly) {
+    const own = (x) => x.branch === u.branch;
+    const scoped = {
+      Settings: db.Settings,
+      Approvers: db.Approvers.filter((a) => a.email === u.email),
+      Drivers: db.Drivers.filter(own),
+      Vehicles: db.Vehicles.filter(own),
+      Requests: db.Requests.filter(own),
+      Orders: db.Orders.filter(own),
+      Movements: db.Movements.filter(own),
+    };
+    const plates = new Set(scoped.Vehicles.map((v) => v.plate));
+    const roster = new Set(scoped.Drivers.map((d) => d.name));
+    for (const key of [
+      "Trips",
+      "Issues",
+      "Tickets",
+      "Maintenance",
+      "Fuel",
+      "StatusLog",
+    ])
+      scoped[key] = db[key].filter(
+        (x) =>
+          plates.has(x.vehicle) &&
+          (!x.branch || own(x)) &&
+          (!x.driver || roster.has(x.driver)),
+      );
+    const vendors = new Set(
+      [
+        ...scoped.Orders,
+        ...scoped.Maintenance,
+        ...scoped.Fuel,
+        ...scoped.Requests,
+      ].map((x) => x.supplier || x.preferredSupplier),
+    );
+    scoped.Suppliers = db.Suppliers.filter(
+      (x) => x.location === u.branch || vendors.has(x.name),
+    ).map(({ name, type }) => ({ name, type }));
+    return scoped;
+  }
   if (u.role === "Admin") return db;
   let s = { epoch: db.epoch, Settings: db.Settings };
   if (u.role === "Procurement Officer")
@@ -810,17 +990,21 @@ function view(db, u) {
   let { d, v } = context(db, u);
   if (!d || !v)
     throw Error("This driver profile is unavailable. Choose another account.");
+  s.Requests = db.Requests.filter((x) => x.requestedBy === u.name);
   for (let k of ["Fuel", "Trips", "Tickets", "Issues", "Movements"])
     s[k] = db[k].filter(
-      (x) => x.driver === u.name || (k === "Movements" && available(db, d, x)),
+      (x) =>
+        x.driver === u.name ||
+        (k === "Movements" &&
+          (x.requestedBy === u.name || available(db, d, x))),
     );
   return {
     ...s,
     Drivers: [d],
     Vehicles: [v],
-    Suppliers: db.Suppliers.filter(
-      (x) => x.type === types[0] && x.status === "Active",
-    ).map(({ name, type, status }) => ({ name, type, status })),
+    Suppliers: db.Suppliers.filter((x) => x.status === "Active").map(
+      ({ name, type, status }) => ({ name, type, status }),
+    ),
   };
 }
 const adminEntry = {
@@ -991,6 +1175,7 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
   function check(test, msg = "Access denied") {
     if (!test) throw Error(msg);
   }
+  if (u.reviewOnly) check(k === "Decision" && action !== "Delete");
   if (action === "Delete") {
     check(admin);
     return removeRecord(db, k, id);
@@ -998,16 +1183,19 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
   const manual = admin && !id && Object.hasOwn(adminEntry, k);
   check(manual || Object.hasOwn(schema, k));
   check(
-    d
-      ? [
-          "Start",
-          "End",
-          "Fuel",
-          "Problem",
-          "Ticket",
-          "Incident",
-          "Confirm",
-        ].includes(k)
+    u.role === "Driver"
+      ? !!d &&
+          [
+            "Requests",
+            "Movements",
+            "Start",
+            "End",
+            "Fuel",
+            "Problem",
+            "Ticket",
+            "Incident",
+            "Confirm",
+          ].includes(k)
       : admin ||
           (p && ["Suppliers", "Orders", "Delivery", "Requests"].includes(k)),
   );
@@ -1277,6 +1465,7 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
     Object.assign(a, r, {
       approval: action,
       approvedBy: u.name,
+      approverEmail: u.email,
       approvalDate: date,
     });
     return;
@@ -1292,6 +1481,28 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
   }
   if (["Requests", "Movements"].includes(k)) {
     check(!id);
+    if (u.role === "Driver") {
+      check(d.employment === "Active", "Driver is not active");
+      if (k === "Movements") {
+        check(
+          d.authorized === "Yes",
+          "Secure transport authorization required",
+        );
+        check(r.from === d.branch, "Select your home branch");
+      } else {
+        check(
+          r.branch === d.branch && (!r.vehicle || r.vehicle === v.plate),
+          "Use your own branch and vehicle",
+        );
+        check(
+          !r.issue ||
+            db.Issues.some(
+              (i) => String(i.id) === r.issue && i.driver === u.name,
+            ),
+          "Choose your own issue",
+        );
+      }
+    }
     if (k === "Requests")
       check(
         r.estimate > limit,
@@ -1377,4 +1588,11 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
   else add(k, r);
 }
 if (typeof module !== "undefined")
-  module.exports = { users, seed, view, save, expandPilot };
+  module.exports = {
+    demoPasswordMatches,
+    users,
+    seed,
+    view,
+    save,
+    expandPilot,
+  };

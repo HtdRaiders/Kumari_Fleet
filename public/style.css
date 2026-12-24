@@ -2082,3 +2082,148 @@ details.card summary {
     font-size: 10px;
   }
 }
+.inbox-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--navy);
+  color: white;
+  padding: 18px 22px;
+  border-radius: 16px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.inbox-summary strong {
+  font-size: 28px;
+  color: var(--teal);
+  margin-right: 6px;
+}
+.inbox-summary span {
+  font-size: 13px;
+}
+.approval-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.approval-item h3,
+.driver-requests h3 {
+  margin: 5px 0;
+}
+.approval-item > div:first-child {
+  min-width: 0;
+}
+.approval-item b {
+  font-size: 14px;
+}
+.approval-item small {
+  margin: 0;
+  color: var(--blue);
+  font-weight: 700;
+}
+.decision-actions,
+.request-tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.decision-actions {
+  flex: none;
+}
+.request-tools button {
+  flex: 1;
+}
+.history-link {
+  background: transparent;
+  border: none;
+  color: var(--blue);
+  padding: 10px 0 0;
+  width: 100%;
+  justify-content: space-between;
+}
+@media (max-width: 1150px) {
+  .approval-item {
+    display: block;
+  }
+  .decision-actions {
+    margin-top: 15px;
+  }
+}
+@media (max-width: 620px) {
+  .decision-actions button {
+    flex: 1;
+    padding: 9px;
+    gap: 5px;
+    font-size: 14px;
+  }
+  .request-tools {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .driver-requests {
+    padding: 14px;
+  }
+  .inbox-summary {
+    padding: 15px;
+  }
+  .approval-item {
+    padding: 16px;
+  }
+}
+.password-wrap {
+  position: relative;
+}
+.password-wrap input {
+  padding-right: 78px;
+}
+.password-wrap button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  min-height: 41px;
+  padding: 6px 12px;
+  color: var(--blue);
+  border: 0;
+  background: var(--light);
+  font-size: 13px;
+}
+#login-error {
+  color: #9c3226;
+  font-weight: 700;
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+#login-error:empty {
+  display: none;
+}
+#signin-form label {
+  margin-top: 14px;
+}
+#signin-form .wide {
+  margin-top: 16px;
+}
+#signin-form button:disabled {
+  opacity: 0.7;
+}
+@media (min-width: 761px) and (max-height: 850px) {
+  .signin {
+    padding-block: 20px;
+  }
+  .box .role {
+    padding: 10px 14px;
+    margin: 9px 0;
+  }
+  .box > p {
+    margin-bottom: 16px;
+  }
+  .box label {
+    margin-top: 14px;
+  }
+  .box .pilot {
+    margin-bottom: 10px;
+  }
+}
