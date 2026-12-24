@@ -1724,3 +1724,28 @@ select option {
   header { gap: 6px; padding-inline: 9px; }
   .user { min-width: 0; }
 }
+
+.nepal-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nepal-clock b { color: var(--teal); }
+.box .nepal-clock {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.box .nepal-clock b { color: var(--navy); }
+@media (max-width: 760px) {
+  header .nepal-clock {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    font-size: 12px;
+  }
+}
