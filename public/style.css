@@ -13,6 +13,8 @@
   --navy: #002561;
   --yellow: #ffc72c;
   --yellow-hover: #e5b01f;
+  --teal: #4dbcd8;
+  --teal-hover: #32a9c5;
   --white: #ffffff;
   --line: #e2e8f0;
   --light: #f4f6f9;
@@ -911,7 +913,7 @@ output:not(:empty) {
   }
 }
 
-/* Blue and yellow corporate palette */
+/* Blue, teal and yellow brand palette */
 :root {
   color: var(--ink);
   background: var(--light);
@@ -1086,7 +1088,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #ffc72c88;
+  outline: 3px solid #4dbcd888;
   outline-offset: 2px;
 }
 .layout {
@@ -1127,7 +1129,7 @@ nav button svg {
   opacity: 0.9;
 }
 nav button.active {
-  background: var(--yellow);
+  background: var(--teal);
   color: var(--navy);
   box-shadow: 0 6px 16px #001d4b4d;
 }
@@ -1163,13 +1165,13 @@ nav button.active svg {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--yellow);
-  box-shadow: 0 0 0 5px #ffc72c24;
+  background: var(--teal);
+  box-shadow: 0 0 0 5px #4dbcd824;
   animation: pulse 2s ease-in-out infinite;
 }
 @keyframes pulse {
   50% {
-    box-shadow: 0 0 0 8px #ffc72c0c;
+    box-shadow: 0 0 0 8px #4dbcd80c;
   }
 }
 header {
@@ -1199,7 +1201,7 @@ header {
   padding: 5px 9px;
   border-radius: 20px;
   color: var(--navy);
-  background: var(--yellow);
+  background: var(--teal);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -1235,7 +1237,7 @@ header {
 .page-head > button {
   min-height: 46px;
   padding: 0 18px;
-  box-shadow: 0 6px 14px #ffc72c30;
+  box-shadow: 0 6px 14px #4dbcd83a;
 }
 .filters {
   gap: 10px;
@@ -1285,7 +1287,7 @@ header {
   position: absolute;
   inset: 0 auto 0 0;
   width: 4px;
-  background: var(--yellow);
+  background: var(--teal);
 }
 .count span {
   color: var(--muted);
@@ -1301,8 +1303,8 @@ header {
   letter-spacing: -1px;
 }
 .count.selected {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 2px #00389312;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px #4dbcd82b;
   background: #f9fbff;
 }
 .vehicle {
@@ -1431,7 +1433,7 @@ h3 {
   background: #edf2f8;
 }
 .measure b {
-  background: linear-gradient(90deg, #003893, #3165b0);
+  background: linear-gradient(90deg, #003893, #4dbcd8);
 }
 .notice {
   border: 1px solid #f1e1a4;
@@ -1447,7 +1449,7 @@ h3 {
 }
 .site-footer span {
   margin: 0 5px;
-  color: var(--yellow);
+  color: var(--teal);
 }
 .hero-note {
   max-width: 440px;
@@ -1490,11 +1492,12 @@ h3 {
   color: var(--navy);
 }
 .pilot {
-  background: #fff6d8;
-  color: #725100;
+  background: #e9f8fb;
+  color: var(--navy);
 }
 .pilot b {
-  box-shadow: 0 0 0 4px #ffc72c2b;
+  background: var(--teal);
+  box-shadow: 0 0 0 4px #4dbcd82b;
 }
 .role {
   border-color: var(--line);
@@ -1505,17 +1508,64 @@ h3 {
   background: #f9fbff;
 }
 .role.chosen {
-  background: #fffcf1;
-  border-color: var(--yellow);
-  box-shadow: 0 0 0 2px #ffc72c22;
+  background: #f0fbfd;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px #4dbcd824;
 }
 .chosen .tile {
-  background: var(--yellow);
+  background: var(--teal);
   color: var(--navy);
 }
 .box .wide {
   min-height: 56px;
   border-radius: 14px;
+}
+.role,
+.action:not(.primary),
+.live,
+.record,
+.soft {
+  color: var(--ink);
+}
+.primary,
+.action.primary,
+nav button.active {
+  background: var(--teal);
+  color: var(--navy);
+  border-color: var(--teal);
+}
+.primary:hover,
+.action.primary:hover,
+nav button.active:hover {
+  background: var(--teal-hover);
+  border-color: var(--teal-hover);
+  color: var(--navy);
+}
+.primary svg,
+.action.primary svg,
+nav button.active svg {
+  color: var(--navy);
+}
+.action svg {
+  background: #e9f8fb;
+  color: #147f99;
+}
+.action.primary svg {
+  background: #ffffff75;
+}
+header .menu,
+header .exit {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--navy);
+}
+header .exit:hover,
+header .menu:hover {
+  background: var(--teal-hover);
+  border-color: var(--teal-hover);
+}
+.page-head > button {
+  box-shadow: 0 6px 14px #4dbcd83a;
 }
 @media (max-width: 950px) {
   .layout {
