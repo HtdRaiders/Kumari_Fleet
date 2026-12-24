@@ -1826,3 +1826,259 @@ details.card summary {
     min-width: 0;
   }
 }
+#body {
+  scroll-margin-top: 85px;
+}
+.danger {
+  color: #9c3226;
+  background: #fff0ed;
+  border-color: #edc2ba;
+}
+.danger:hover {
+  background: #9c3226;
+  color: white;
+}
+.analysis-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 1.7fr);
+  gap: 16px;
+}
+.spend {
+  min-width: 0;
+}
+.spend h3 {
+  margin: 0;
+  font-size: 19px;
+}
+.ring {
+  width: 172px;
+  height: 172px;
+  border-radius: 50%;
+  padding: 19px;
+  margin: 20px auto;
+  animation: rise 0.4s ease-out;
+}
+.ring div {
+  height: 100%;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--navy);
+  font-size: 14px;
+  text-align: center;
+}
+.ring strong {
+  max-width: 115px;
+  overflow-wrap: anywhere;
+}
+.legend-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  margin-top: 9px;
+}
+.legend-line i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.legend-line b {
+  margin-left: auto;
+}
+.legend-line small {
+  margin: 0;
+  width: 36px;
+  text-align: right;
+}
+.shade0 {
+  background: var(--blue);
+}
+.shade1 {
+  background: var(--teal);
+}
+.shade2 {
+  background: var(--yellow);
+}
+.trend {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  min-height: 235px;
+  margin: 10px 0;
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0 48px,
+    var(--light) 48px 49px
+  );
+}
+.trend > div {
+  flex: 1 0 51px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  font-size: 11px;
+  color: var(--navy);
+}
+.trend span {
+  display: flex;
+  width: 66%;
+  max-width: 54px;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  border-radius: 6px 6px 0 0;
+  margin-top: 5px;
+  animation: grow 0.45s;
+}
+.trend small {
+  text-align: center;
+  background: white;
+  font-size: 11px;
+  min-height: 35px;
+}
+.trend i {
+  height: var(--part);
+  width: 100% !important;
+}
+.cost-bar {
+  display: grid;
+  grid-template-columns: minmax(155px, 1fr) 2fr minmax(115px, auto);
+  text-align: left;
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 14px;
+  padding: 13px 6px;
+  gap: 12px;
+}
+.cost-bar strong {
+  text-align: right;
+  color: var(--navy);
+}
+.cost-bar:hover {
+  background: #eefafd;
+}
+.cost-bar small {
+  margin: 0;
+  font-size: 11px;
+}
+.rail {
+  display: flex;
+  height: 17px;
+  background: var(--light);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.rail i {
+  animation: grow 0.4s;
+  transform-origin: left;
+}
+@media (max-width: 1050px) {
+  .analysis-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .spend {
+    padding: 15px;
+  }
+  .cost-bar {
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .rail {
+    grid-area: 2/1/3/3;
+  }
+  .analysis-grid {
+    gap: 0;
+  }
+  .graph .bar {
+    gap: 6px;
+  }
+}
+.map-panel h3 {
+  margin: 0;
+}
+.map-layout {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+  align-items: center;
+}
+.map-area {
+  background-color: #eef8fa;
+  background-image:
+    linear-gradient(#00389309 1px, transparent 1px),
+    linear-gradient(90deg, #00389309 1px, transparent 1px);
+  background-size: 32px 32px;
+  position: relative;
+  aspect-ratio: 870/520;
+  border-radius: 16px;
+}
+.map-area > svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  fill: #b6e6ef;
+  stroke: #388aa1;
+}
+.map-area strong {
+  position: absolute;
+  right: 8%;
+  top: 15%;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+.map-dot,
+.map-dot:hover,
+.map-dot:active {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  width: 27px;
+  height: 27px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  color: white;
+  background: var(--blue);
+  box-shadow: 0 0 0 5px #0038931a;
+  font-size: 12px;
+}
+.map-dot:hover,
+.map-dot:focus {
+  background: var(--navy);
+  z-index: 1;
+}
+.point-list {
+  max-height: 400px;
+  overflow: auto;
+}
+.point-list > div {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.point-list > div:focus {
+  background: #e0f7fc;
+  outline: 0;
+}
+@media (max-width: 800px) {
+  .map-layout {
+    grid-template-columns: 1fr;
+  }
+  .map-dot {
+    width: 21px;
+    height: 21px;
+    font-size: 10px;
+  }
+}

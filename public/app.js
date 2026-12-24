@@ -67,6 +67,68 @@ function toast(s) {
   clearTimeout(timer);
   timer = setTimeout(() => ($("output").textContent = ""), 3400);
 }
+const privateFleet =
+  typeof gps !== "undefined" &&
+  !!document.querySelector('meta[name="private-fleet"]');
+let positions = [],
+  pointLoad = 0;
+function sharing(t) {
+  if (t?.category !== "Regular" || !privateFleet) return "";
+  return `<section class="card"><b>Trip location</b><p id="gps-status">${gps.active ? gps.status() : "Optional · Only the admin can see your latest position. Sharing stops when this page is hidden."}</p>${gps.active ? button("Stop sharing", "gps.stop()", "map-pin-off", "wide soft") : button("Share location", "gps.start()", "map-pin", "wide primary")}</section>`;
+}
+function locationPanel() {
+  const sample = [
+    ["Ram Bahadur Thapa", 27.74, 85.33, "Kathmandu"],
+    ["Kiran Karki", 26.46, 87.28, "Biratnagar"],
+    ["Puja Gurung", 27.7, 83.46, "Butwal"],
+    ["Ramesh Lama", 27.68, 84.43, "Bharatpur"],
+    ["Sunita Limbu", 26.64, 87.99, "Birtamod"],
+  ].map(([driver, lat, lng, city]) => ({ driver, lat, lng, city }));
+  const points = (privateFleet ? positions : sample).filter((p) => {
+    const d = db.Drivers.find((x) => x.name === p.driver);
+    return (
+      d &&
+      (!privateFleet || p.age + Date.now() - pointLoad < 120000) &&
+      match(d) &&
+      !db.Trips.some(
+        (x) => x.driver === p.driver && x.category === "Secure" && !x.end,
+      )
+    );
+  });
+  const markers = points
+    .map((p, i) => {
+      const left = ((p.lng - 79.8) / 8.7) * 100,
+        top = ((30.65 - p.lat) / 4.6) * 100;
+      if (left < 0 || left > 100 || top < 0 || top > 100) return "";
+      return `<button class="map-dot" title="${esc(p.driver)}" style="left:${left}%;top:${top}%" onclick="document.getElementById('point${i}').focus()">${i + 1}</button>`;
+    })
+    .join("");
+  return `<section class="card map-panel"><div class="bar"><h3>${privateFleet ? "Driver locations" : "Simulated locations"}</h3>${privateFleet ? button("Refresh", "refreshMap()", "refresh-cw", "soft") : pill("Demo map")}</div>
+  <p>${privateFleet ? "Regular trips only · Positions expire after two minutes." : "Illustrative positions only. This demo does not use phone GPS or reflect live trip status."}</p>
+  <div class="map-layout"><div class="map-area"><svg viewBox="0 0 870 520" preserveAspectRatio="none" aria-hidden="true"><path d="M831.0,314.2 835.0,317.3 835.4,322.3 834.7,327.9 830.6,340.0 826.8,348.5 822.4,366.4 818.4,397.5 819.3,402.9 831.1,420.7 835.7,434.4 836.2,443.7 831.2,459.4 825.5,477.0 822.7,481.0 819.5,482.4 804.9,476.3 794.9,477.1 783.3,480.5 771.3,479.9 761.4,477.8 748.7,484.9 736.7,481.1 729.0,476.7 723.8,464.4 721.6,462.9 696.3,475.7 690.1,476.5 674.4,469.6 661.4,462.8 656.6,460.7 644.2,458.1 632.9,456.5 620.7,452.2 605.6,457.8 599.5,457.4 593.7,453.3 590.7,445.1 590.0,437.3 584.8,431.9 576.8,430.7 565.6,435.5 549.3,441.9 544.0,440.8 539.2,439.0 537.4,437.3 535.2,429.9 532.5,428.3 528.7,428.1 522.0,426.3 513.7,420.9 488.5,408.0 485.4,402.2 485.5,389.6 484.1,384.4 481.0,378.8 468.1,373.2 443.0,364.2 429.1,357.1 422.5,360.4 409.7,363.4 402.9,369.9 394.7,367.8 375.2,361.0 364.7,360.0 358.4,362.3 356.9,366.2 349.0,370.7 341.4,367.1 326.4,362.4 313.3,359.7 293.3,353.9 291.1,345.2 287.7,336.5 283.0,334.9 265.1,336.7 248.8,327.1 231.2,314.8 223.7,310.8 218.8,309.3 214.5,311.0 209.7,313.8 205.3,314.6 195.7,309.3 183.6,301.8 168.6,292.5 151.1,279.6 143.9,272.3 140.6,266.8 136.9,261.7 121.7,253.3 109.6,246.6 95.1,238.6 92.6,236.9 87.1,232.2 78.7,226.1 71.8,224.4 69.6,227.7 67.9,231.2 61.9,230.4 52.5,224.2 42.7,217.8 35.0,211.8 27.1,205.7 25.2,201.2 28.5,187.2 33.0,175.2 37.0,172.5 43.3,164.5 45.6,150.6 45.5,138.7 51.7,121.9 60.2,104.0 74.9,84.8 81.3,78.5 88.4,74.1 102.0,60.0 104.8,57.7 110.8,54.0 116.6,53.1 121.0,54.9 125.6,62.3 131.0,69.3 137.7,69.0 145.5,62.9 161.7,35.3 184.2,29.7 205.5,32.5 224.3,36.5 229.9,45.8 233.5,55.5 235.9,60.5 242.1,66.3 268.7,80.1 284.1,92.6 305.4,109.3 321.4,116.7 335.5,117.3 343.5,123.8 355.5,136.9 365.7,151.9 378.3,165.8 387.1,165.3 399.0,160.8 413.6,154.9 422.2,157.8 430.1,161.7 432.8,168.9 437.6,182.4 442.9,196.5 451.2,201.4 461.1,208.7 466.5,214.5 485.1,225.0 487.7,229.3 491.4,232.2 495.9,234.1 499.7,236.2 505.5,237.0 526.9,230.6 532.6,231.4 535.9,232.6 536.0,234.9 532.1,244.8 528.9,257.5 532.2,263.8 541.2,266.5 561.1,268.4 587.8,268.2 595.9,274.6 604.0,284.3 612.2,300.7 615.4,307.7 619.5,309.7 626.4,306.9 627.5,300.2 627.9,290.1 633.7,286.6 637.4,289.2 641.8,297.1 652.9,304.1 660.9,307.6 668.5,306.4 671.7,303.7 675.4,289.9 681.4,287.9 689.1,288.8 692.0,291.6 695.0,297.1 704.2,299.7 713.4,303.1 722.0,307.6 734.1,317.8 749.1,319.7 766.4,319.5 775.5,319.7 782.3,320.5 788.3,319.8 806.1,312.4 813.3,311.9 822.3,312.7 831.0,314.2Z"/></svg>${markers}<strong>Nepal</strong></div>
+  <div class="point-list">${
+    points
+      .map((p, i) => {
+        const age = Math.floor((p.age + Date.now() - pointLoad) / 1000);
+        const vehicle =
+          db.Trips.find((x) => x.id === p.trip)?.vehicle ||
+          db.Drivers.find((d) => d.name === p.driver).defaultVehicle;
+        return `<div tabindex="0" id="point${i}"><b>${i + 1} · ${esc(p.driver)}</b><small>${esc(vehicle)} · ${privateFleet ? (age >= 45 ? "Stale · " : "") + iso(p.at + 345 * 60000).slice(11) + " NPT · ±" + Math.round(p.accuracy) + " m" : p.city}</small>${privateFleet ? `<small>${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</small>` : ""}</div>`;
+      })
+      .join("") || "<p>No shared locations for this branch.</p>"
+  }</div></div></section>`;
+}
+async function refreshMap() {
+  try {
+    await api();
+    if (u && page === "Locations") refreshContent();
+  } catch {
+    positions = [];
+    if (page === "Locations") refreshContent();
+    toast("Unable to refresh positions");
+  }
+}
+
 async function api(q = {}) {
   if (location.protocol === "file:") {
     let all = expandPilot(JSON.parse(localStorage.pilot || "null") || seed());
@@ -74,7 +136,14 @@ async function api(q = {}) {
       sessionStorage.clear();
       return;
     }
-    if (q.login != null) sessionStorage.uid = q.login;
+    if (q.login != null) {
+      if (
+        users[q.login].role === "Driver" &&
+        !all.Drivers.some((a) => a.name === users[q.login].name)
+      )
+        throw Error("Driver profile removed. Choose another account.");
+      sessionStorage.uid = q.login;
+    }
     u = users[sessionStorage.uid];
     if (!u) return login();
     if (q.key) save(all, u, q);
@@ -82,6 +151,7 @@ async function api(q = {}) {
     db = view(all, u);
     return;
   }
+  const previousToken = sessionStorage.token;
   let a = await fetch("/api", {
       method: "POST",
       headers: {
@@ -91,7 +161,11 @@ async function api(q = {}) {
       body: JSON.stringify(q),
     }),
     b = await a.json();
+  if (q.login == null && !q.logout && sessionStorage.token !== previousToken)
+    return;
   if (a.status === 401 || q.logout) {
+    positions = [];
+    if (privateFleet) gps.stop("");
     sessionStorage.removeItem("token");
     u = null;
     return login();
@@ -100,6 +174,10 @@ async function api(q = {}) {
   sessionStorage.token = b.token;
   u = b.u;
   db = b.db;
+  positions = b.points || [];
+  pointLoad = Date.now();
+  if (privateFleet && gps.active && context(db, u).t?.category !== "Regular")
+    gps.stop("");
 }
 function nepalClock() {
   return '<time class="nepal-clock" title="Nepal Standard Time (UTC+05:45)"><span></span><b></b></time>';
@@ -119,20 +197,22 @@ function login() {
   modal.close();
   main.innerHTML = `<div class="login"><section class="art">${brand}<h1>Every journey,<br><em>accounted for.</em></h1><div class="hero-note">A clearer view of every vehicle, trip and handover.</div></section><section class="signin"><div class="box"><small class="pilot"><b></b>Pilot demo</small><h2>Welcome back</h2><p>Choose your role to explore daily fleet operations.</p>
 ${[0, 4, 5].map((n, i) => `<button class="role ${roleIndex === i ? "chosen" : ""}" onclick="roleIndex=${i};selected=${n};login()"><span class="tile">${icon(["steering-wheel", "shield-check", "shopping-bag"][i].replace("steering-wheel", "car-front"))}</span><span>${users[n].role}<small>${["Log trips, fuel and issues", "Manage fleet and approvals", "Manage suppliers and orders"][i]}</small></span><b></b></button>`).join("")}
-<label>Demo account<select onchange="selected=+this.value">${users.map((a, i) => (a.role === users[selected].role ? `<option value="${i}" ${selected === i ? "selected" : ""}>${a.name} · ${a.branch}</option>` : "")).join("")}</select></label>
-${button("Sign in " + icon("arrow-right"), "enter()", "", "primary wide")}<footer>${icon("info")} Simulated data only</footer>${nepalClock()}</div></section></div>`;
+<label>${privateFleet ? "Account" : "Demo account"}<select onchange="selected=+this.value">${users.map((a, i) => (a.role === users[selected].role ? `<option value="${i}" ${selected === i ? "selected" : ""}>${a.name} · ${a.branch}</option>` : "")).join("")}</select></label>
+${privateFleet ? '<label>Private access key<input id="access" type="password" autocomplete="current-password"></label>' : ""}
+${button("Sign in " + icon("arrow-right"), "enter()", "", "primary wide")}<footer>${icon("info")} ${privateFleet ? "Private pilot · Optional live GPS" : "Simulated data only"}</footer>${nepalClock()}</div></section></div>`;
   updateClock();
   draw();
 }
 async function enter() {
   try {
-    await api({ login: selected });
+    await api({ login: selected, access: $("#access")?.value });
     go("Home");
   } catch (e) {
     toast(e.message);
   }
 }
 async function logout() {
+  if (privateFleet) gps.stop("");
   await api({ logout: true });
   u = null;
   login();
@@ -140,6 +220,7 @@ async function logout() {
 const nav = {
   Home: "house",
   Live: "radio",
+  Locations: "map-pin",
   Dashboard: "chart-column",
   Alerts: "bell",
   Approvals: "list-checks",
@@ -161,6 +242,7 @@ const nav = {
 const headings = {
   Home: "Home",
   Live: "Live status",
+  Locations: "Driver map",
   Dashboard: "KPI dashboard",
   Movements: "Secure movements",
   Fuel: "Fuel logs",
@@ -171,6 +253,7 @@ const headings = {
   StatusLog: "Status log",
 };
 const pageDescriptions = {
+  Locations: "View locations across branches in Nepal.",
   Live: "See vehicle availability and driver assignments at a glance.",
   Dashboard: "Track distance, cost, utilization and delivery performance.",
   Alerts: "Prioritize the items that need attention across your fleet.",
@@ -196,7 +279,7 @@ const heading = (k) => headings[k] || k,
 function go(k) {
   if (!u) return;
   page = k === "Home" && !driver() ? (admin() ? "Live" : "Orders") : k;
-  branch = filter = from = to = supplierFilter = "";
+  branch = filter = from = to = supplierFilter = focusVehicle = "";
   render();
   scrollTo(0, 0);
 }
@@ -206,7 +289,7 @@ function render() {
     : admin()
       ? Object.keys(nav).slice(1)
       : ["Orders", "Requests", "Suppliers"];
-  main.innerHTML = `<div class="layout"><aside>${brand}<div class="workspace-label">FLEET OPERATIONS</div><nav>${list.map((k) => button(heading(k), "go('" + k + "')", nav[k], page === k ? "active" : "")).join("")}</nav><div class="side-note"><span class="pulse"></span><span><b>Pilot workspace</b><small>Simulated operational data</small></span></div></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="top-date">${icon("calendar-days")} ${nepalClock()}<span class="top-chip">Pilot demo</span></div><div class="user"><b>${esc(u.name)}</b><small>${u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Fleet <span>·</span> Simulated pilot workspace <span>·</span> For demonstration</footer></article></div>`;
+  main.innerHTML = `<div class="layout"><aside>${brand}<div class="workspace-label">FLEET OPERATIONS</div><nav>${list.map((k) => button(heading(k), "go('" + k + "')", nav[k], page === k ? "active" : "")).join("")}</nav><div class="side-note"><span class="pulse"></span><span><b>Pilot workspace</b><small>${privateFleet ? "Private access" : "Simulated operational data"}</small></span></div></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="top-date">${icon("calendar-days")} ${nepalClock()}<span class="top-chip">Pilot demo</span></div><div class="user"><b>${esc(u.name)}</b><small>${u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Fleet <span>·</span> ${privateFleet ? "Private pilot workspace" : "Simulated pilot workspace"} <span>·</span> For demonstration</footer></article></div>`;
   updateClock();
   $(".exit").title = "Sign out";
   refreshContent();
@@ -216,6 +299,7 @@ const pill = (s) =>
 function home() {
   let { d, v, t, m } = context(db, u);
   return `<h2>Hello, ${esc(d.name.split(" ")[0])}</h2><p>${d.branch} · Employee ID ${esc(d.employeeId)}</p><div class="vehicle"><div>${pill(d.status)}<h2>${esc(v.model)}</h2><b>${esc(v.plate)}</b><p>${fmt(v.odometer)} km · ${v.fuel}</p></div></div>
+${sharing(t)}
 ${t ? `<div class="card"><b>${esc(t.from)} → ${esc(t.to)}</b><p>${t.purpose} · Started ${t.start.slice(11, 16)} · ${fmt(t.startOdometer)} km</p></div>` : ""}
 ${m ? `<div class="card">${pill(state(db, m))} ${esc(m.reference)} <div class="row">${!t ? button("Confirm handover", "openForm('Confirm')", "check") : ""}${button("Incident", "openForm('Incident')", "siren", "soft")}</div></div>` : ""}
 <div class="actions">${[t ? "End" : "Start", "Fuel", "Problem", "Ticket"].map((k, i) => button([t ? "End trip" : "Start trip", "Add fuel", "Report a problem", "Add traffic ticket"][i], "openForm('" + k + "')", ["route", "fuel", "triangle-alert", "ticket"][i], i ? "action" : "action primary")).join("")}</div><h3>Recent trips</h3>${cards("Trips", db.Trips.slice(-3).reverse())}`;
@@ -232,6 +316,7 @@ function refreshContent() {
   let k = page,
     branchable = [
       "Live",
+      "Locations",
       "Alerts",
       "Dashboard",
       "Movements",
@@ -241,12 +326,15 @@ function refreshContent() {
       "Vehicles",
     ].includes(k),
     create =
-      !driver() && schema[k] && !["Issues", "Tickets", "Settings"].includes(k);
+      (admin() && adminEntry[k]) ||
+      (!driver() &&
+        schema[k] &&
+        !["Issues", "Tickets", "Settings"].includes(k));
   $("#body").innerHTML =
     k === "Home"
       ? home()
       : `<div class="bar page-head"><div class="page-title"><span class="eyebrow">FLEET OPERATIONS</span><h2>${heading(k)}</h2><p>${pageDescriptions[k] || "Manage this area of the fleet workspace."}</p></div>${create ? button("New " + singular(k), "openForm('" + k + "')", "plus") : ""}</div>
-<div class="filters">${branchable ? `<select aria-label="Branch" onchange="branch=this.value;refreshContent()"><option value="">All branches</option>${choose(branches, branch)}</select>` : ""}
+<div class="filters">${branchable ? `<select aria-label="Branch" onchange="branch=this.value;focusVehicle='';refreshContent()"><option value="">All branches</option>${choose(branches, branch)}</select>` : ""}
 ${
   k === "Orders"
     ? `<select aria-label="Supplier" onchange="supplierFilter=this.value;refreshContent()"><option value="">All suppliers</option>${choose(
@@ -256,12 +344,29 @@ ${
     : ""
 }
 ${k === "Requests" ? `<select aria-label="Approval" onchange="filter=this.value;refreshContent()"><option value="">All approvals</option>${choose(["Pending", "Approved", "Rejected"], filter)}</select>` : ""}
-${k === "Dashboard" ? `<label>From<input type="date" value="${from || dt(7)}" onchange="from=this.value;refreshContent()"></label><label>To<input type="date" value="${to || today(db)}" onchange="to=this.value;refreshContent()"></label>` : ""}
+${
+  k === "Dashboard"
+    ? `<select aria-label="Vehicle" onchange="selectVehicle(this.value)"><option value="">All vehicles</option>${db.Vehicles.filter(
+        match,
+      )
+        .map(
+          (v) =>
+            `<option value="${v.id}" ${String(v.id) === focusVehicle ? "selected" : ""}>${esc(v.model)} · ${esc(v.plate)}</option>`,
+        )
+        .join(
+          "",
+        )}</select><label>From<input type="date" value="${from || dt(7)}" onchange="from=this.value;refreshContent()"></label><label>To<input type="date" value="${to || today(db)}" onchange="to=this.value;refreshContent()"></label><button class="soft" onclick="go('Dashboard')">Reset filters</button>`
+    : ""
+}
 ${k === "Movements" ? `<select onchange="filter=this.value;refreshContent()"><option value="">Today & outstanding</option>${choose(["All dates", "Scheduled", "In Transit", "Delivered", "Overdue", "Incident"], filter)}</select>` : ""}</div>
 ${content(k)}`;
   draw();
 }
 const single = {
+    Trips: "completed trip",
+    Fuel: "fuel log",
+    Tickets: "ticket",
+    Issues: "issue",
     Vehicles: "vehicle",
     Drivers: "driver",
     Suppliers: "supplier",
@@ -276,7 +381,7 @@ function scope(x) {
   return x.branch || db.Vehicles.find((v) => v.plate === x.vehicle)?.branch;
 }
 const match = (x) => !branch || scope(x) === branch;
-let chartMetric = "Distance";
+let chartMetric = "Total";
 function fleetSummary() {
   const vehicles = db.Vehicles.filter(match);
   return (
@@ -290,19 +395,105 @@ function fleetSummary() {
     '</div><div class="refresh"><b></b> Live · Refreshes every 30 seconds</div>'
   );
 }
-function chart(vehicles, trips, maintenance, fines) {
-  const [records, field] = {
-    Distance: [trips, "distance"],
-    Maintenance: [maintenance, "cost"],
-    Fines: [fines, "fine"],
-  }[chartMetric];
-  const values = vehicles.map((v) =>
-    records
-      .filter((x) => x.vehicle === v.plate)
-      .reduce((n, x) => n + (Number(x[field]) || 0), 0),
+let focusVehicle = "",
+  breakdown = [];
+const expenseKeys = ["Fuel", "Maintenance", "Fines"];
+function selectVehicle(id) {
+  focusVehicle = String(id);
+  refreshContent();
+  $("#body").scrollIntoView({ block: "start" });
+}
+function expenseCharts(vehicles, trips, fuel, rep, fine, lo, hi) {
+  const entries = [fuel, rep, fine].flatMap((rows, i) =>
+    rows.map((x) => ({
+      key: ["Fuel", "Maintenance", "Tickets"][i],
+      kind: expenseKeys[i],
+      amount: Number(x[["total", "cost", "fine"][i]]) || 0,
+      x,
+    })),
   );
-  const peak = Math.max(1, ...values);
-  return `<section class="card graph"><div class="bar"><h3>By vehicle</h3><select aria-label="Chart metric" onchange="chartMetric=this.value;refreshContent()">${choose(["Distance", "Maintenance", "Fines"], chartMetric)}</select></div>${vehicles.map((v, i) => `<div class="measure"><span>${esc(v.model)}</span><div><b style="width:${(values[i] * 100) / peak}%"></b></div><strong>${field === "distance" ? fmt(values[i]) + " km" : cash(values[i])}</strong></div>`).join("")}</section>`;
+  function totals(records) {
+    const values = { Fuel: 0, Maintenance: 0, Fines: 0, Total: 0 };
+    for (const a of records) {
+      values[a.kind] += a.amount;
+      values.Total += a.amount;
+    }
+    return values;
+  }
+  breakdown = vehicles
+    .map((v) => {
+      const records = entries.filter((a) => a.x.vehicle === v.plate);
+      const values = totals(records);
+      values.Distance = trips
+        .filter((x) => x.vehicle === v.plate && x.end)
+        .reduce((n, x) => n + Number(x.distance || 0), 0);
+      values["Cost / km"] = values.Distance
+        ? values.Total / values.Distance
+        : null;
+      return { v, records, values };
+    })
+    .sort(
+      (a, b) => (b.values[chartMetric] ?? -1) - (a.values[chartMetric] ?? -1),
+    );
+  const peak = Math.max(1, ...breakdown.map((a) => a.values[chartMetric] || 0));
+  const all = totals(entries);
+  const pct = (n) => (all.Total ? (100 * n) / all.Total : 0);
+  const legend = expenseKeys
+    .map(
+      (key, i) =>
+        `<div class="legend-line"><i class="shade${i}"></i>${key}<b>${cash(all[key])}</b><small>${Math.round(pct(all[key]))}%</small></div>`,
+    )
+    .join("");
+  const stack = (values, max) =>
+    expenseKeys
+      .map(
+        (k, i) =>
+          `<i class="shade${i}" style="--part:${(100 * values[k]) / max}%;width:${(100 * values[k]) / max}%"></i>`,
+      )
+      .join("");
+  const bars = breakdown
+    .map(({ v, values }) => {
+      const n = values[chartMetric];
+      return `<button class="cost-bar" onclick="expenseDetail(${v.id})"><span>${esc(v.model)}<small>${esc(v.plate)}</small></span><span class="rail">${chartMetric === "Total" ? stack(values, peak) : `<i class="shade${Math.max(0, expenseKeys.indexOf(chartMetric))}" style="width:${(100 * n) / peak}%"></i>`}</span><strong>${n === null ? "—" : chartMetric === "Distance" ? fmt(n) + " km" : cash(n)}</strong></button>`;
+    })
+    .join("");
+  const days = Math.round((time(hi) - time(lo)) / day) + 1;
+  const width = Math.ceil(days / 12);
+  const buckets = Array.from({ length: Math.ceil(days / width) }, (_, i) => {
+    const left = time(lo) + i * width * day;
+    const right = Math.min(time(hi), left + (width - 1) * day);
+    const values = totals(
+      entries.filter((a) => {
+        const t = time(a.x.date.slice(0, 10));
+        return t >= left && t <= right;
+      }),
+    );
+    const label =
+      dateLabel(iso(left)).slice(0, -5) +
+      (left === right ? "" : " – " + dateLabel(iso(right)).slice(0, -5));
+    return { values, label };
+  });
+  const high = Math.max(1, ...buckets.map((a) => a.values.Total));
+  return `<div class="analysis-grid"><section class="card spend"><h3>Expense mix</h3><div class="ring" style="background:${all.Total ? `conic-gradient(var(--blue) ${pct(all.Fuel)}%,var(--teal) 0 ${pct(all.Fuel + all.Maintenance)}%,var(--yellow) 0)` : "var(--line)"}"><div><small>Total expenses</small><strong>${cash(all.Total)}</strong></div></div>${legend}</section>
+  <section class="card spend"><h3>Expense trend</h3><small>${width === 1 ? "Daily cost" : "Cost by " + width + "-day period"} · NPR</small>
+  <div class="trend">${buckets.map(({ values, label }) => `<div><strong>${fmt(values.Total)}</strong><span style="height:${(values.Total * 150) / high}px">${stack(values, Math.max(1, values.Total))}</span><small>${label}</small></div>`).join("")}</div>
+  <p>Fuel receipts, maintenance and fines are counted once. Purchase orders are tracked separately.</p></section></div>
+  <section class="card graph spend"><div class="bar"><h3>Compare vehicles</h3><select aria-label="Rank vehicles by" onchange="chartMetric=this.value;refreshContent()">${choose(["Total", "Cost / km", ...expenseKeys, "Distance"], chartMetric)}</select></div><p>Select a vehicle to see each expense. Cost per km uses completed trips.</p>${bars || empty}</section>`;
+}
+function expenseDetail(id) {
+  const { v, records, values } = breakdown.find((a) => a.v.id === id);
+  popup(`<h3>${esc(v.model)}</h3><p>${esc(v.plate)} · ${esc(v.branch)}</p><p>${dateLabel(from || dt(7))} – ${dateLabel(to || today(db))}</p>
+  ${[...expenseKeys, "Total", "Distance", "Cost / km"].map((k) => `<div class="pair">${k}<b>${values[k] === null ? "—" : k === "Distance" ? fmt(values[k]) + " km" : cash(values[k])}</b></div>`).join("")}
+  ${button("Filter dashboard", "modal.close();selectVehicle(" + id + ")", "filter", "primary wide")}
+  <h3>Expense records</h3>${
+    records
+      .sort((a, b) => b.x.date.localeCompare(a.x.date))
+      .map(
+        ({ key, kind, amount, x }) =>
+          `<button class="card record" onclick="detail('${key}',${x.id})"><div>${kind}<small>${dateLabel(x.date)} · ${esc(x.supplier || x.type)}</small></div>${cash(amount)}</button>`,
+      )
+      .join("") || empty
+  }`);
 }
 let supplierFilter = "";
 const lateOrder = (x) => x.status === "Ordered" && x.expectedDate < today(db);
@@ -433,6 +624,7 @@ function orderFor(id) {
 }
 
 function content(k) {
+  if (k === "Locations") return locationPanel();
   if (k === "Orders") return purchasing();
   if (k === "Requests")
     return cards(
@@ -556,7 +748,16 @@ function detail(k, id) {
 ${k === "Requests" && x.approval === "Approved" && !db.Orders.some((o) => String(o.request) === String(id) && o.status !== "Cancelled") ? button("Create purchase order", "orderFor(" + id + ")", "package", "primary wide") : ""}
 ${edit ? button("Edit " + singular(k), "openForm('" + k + "'," + id + ")", "pencil", "wide") : ""}
 ${k === "Orders" && edit ? button("Record delivery", "openForm('Delivery'," + id + ")", "package-check", "primary wide") + button("Cancel order", "cancelOrder(" + id + ")", "", "soft wide") : ""}
+${admin() && removable.includes(k) ? button("Delete record", "confirmRemoval('" + k + "'," + id + ")", "trash-2", "danger wide") : ""}
 ${admin() && x.approval === "Pending" ? (allowed(db, u, x, k) ? `<label>Comment<textarea id="comment"></textarea></label><div class="row">${["Approved", "Rejected"].map((a, i) => button(i ? "Reject" : "Approve", `submitData({key:'Decision',id:${id},target:'${k}',action:'${a}',values:{comment:$('#comment').value}})`, "", i ? "soft" : "primary")).join("")}</div>` : "<p>No active approval authority.</p>") : ""}<strong class="error"></strong>`);
+}
+function confirmRemoval(k, id) {
+  const x = db[k].find((a) => a.id === id);
+  const { blocked, logs } = deleteInfo(db, k, x);
+  popup(`<h3>Delete record #${id}?</h3><b>${heading(k)} · ${esc(x.item || x.name || x.reference || x.plate || x.vehicle || x.email || x.timestamp)}</b>
+  <p class="notice">${esc(blocked || "This permanently removes the record" + (logs ? " and " + logs + " related status entries" : "") + "." + (k === "Trips" ? " The current odometer stays unchanged." : "") + (k === "Maintenance" ? " Review the vehicle’s service schedule after deletion." : ""))}</p>
+  ${blocked ? "" : button("Delete permanently", "submitData({key:'" + k + "',id:" + id + ",action:'Delete'})", "trash-2", "danger wide")}
+  ${button("Back", "detail('" + k + "'," + id + ")", "", "wide soft")}<strong class="error"></strong>`);
 }
 function cancelOrder(id) {
   if (confirm("Cancel this order?"))
@@ -645,6 +846,8 @@ function openForm(k, id) {
       Confirm: "Confirm handover",
     }[k] || (x ? "Edit " : "New ") + singular(k);
   let note = {
+    Trips:
+      "Record a completed regular trip. Secure trips start from the authorized driver account.",
     Start: "Quick look: tires, lights, mirrors, brakes.",
     End: "Start reading · " + t?.startOdometer + " km",
     Confirm: "Type the receiver’s name or attach their confirmation photo.",
@@ -654,9 +857,17 @@ function openForm(k, id) {
     Incident: "Do not include amounts or route details.",
   }[k];
   popup(`<h3>${name}</h3>${driver() ? "<small>" + esc(d.name) + " · " + esc(v.plate) + " · " + fmt(v.odometer) + " km</small>" : ""}${note ? '<p class="notice">' + note + "</p>" : ""}
-<form>${start ? field("purpose", purposes) + '<div id="dest">' + field("to", "text") + "</div>" : fields(schema[k], x || (k === "Delivery" ? { actualDate: today(db) } : {}), !!x)}
+<form>${start ? field("purpose", purposes) + '<div id="dest">' + field("to", "text") + "</div>" : fields((admin() && !id && adminEntry[k]) || schema[k], x || (k === "Delivery" ? { actualDate: today(db) } : admin() && ["Fuel", "Issues"].includes(k) ? { date: now(db).slice(0, 16) } : {}), !!x)}
 <div id="calc"></div><strong class="error"></strong><button class="primary wide">${start ? "All good, start trip" : k === "End" ? "End trip" : "Save"}</button></form>${start ? button("Report a problem", "openForm('Problem')", "triangle-alert", "wide") : ""}`);
   let f = $("form");
+  if (admin() && !id && adminEntry[k]) {
+    f.elements.driver.onchange = () => {
+      const profile = db.Drivers.find(
+        (d) => d.name === f.elements.driver.value,
+      );
+      f.elements.vehicle.value = profile?.defaultVehicle || "";
+    };
+  }
   if (start)
     $("#purpose").onchange = () => {
       $("#dest").innerHTML = ![purposes[1], purposes[2]].includes(
@@ -735,7 +946,7 @@ async function submitData(q) {
     await api(q);
     modal.close();
     render();
-    toast("Saved successfully");
+    toast(q.action === "Delete" ? "Record deleted" : "Saved successfully");
   } catch (e) {
     $(".error").textContent = e.message;
   }
@@ -799,10 +1010,16 @@ function metrics() {
     end = Math.min(time(hi) + day, time(now(db)));
   if (!Number.isFinite(begin + end) || lo > hi || begin > end)
     return "<p>Choose a valid pilot date range.</p>";
+  const selectedVehicle = db.Vehicles.find(
+    (v) => String(v.id) === focusVehicle && match(v),
+  );
+  const inScope = (x) =>
+    match(x) &&
+    (!selectedVehicle || (x.plate || x.vehicle) === selectedVehicle.plate);
   let rows = (k) =>
       db[k].filter(
         (x) =>
-          match(x) &&
+          inScope(x) &&
           String(x.date || x.start || "").slice(0, 10) >= lo &&
           String(x.date || x.start || "").slice(0, 10) <= hi,
       ),
@@ -813,7 +1030,7 @@ function metrics() {
     fine = rows("Tickets"),
     km = sum(tr, "distance"),
     cost = sum(rep, "cost") + sum(fine, "fine") + sum(fuel, "total"),
-    vehicles = db.Vehicles.filter(match),
+    vehicles = db.Vehicles.filter(inScope),
     totalKm = 0,
     l = 0;
   let lines = vehicles.map((v) => {
@@ -886,7 +1103,7 @@ function metrics() {
       ["Full-tank km/L", l ? fmt(totalKm / l) : "—"],
       [
         "Open trips",
-        db.Trips.filter((x) => match(x) && !x.end && time(x.start) < end)
+        db.Trips.filter((x) => inScope(x) && !x.end && time(x.start) < end)
           .length,
       ],
     ]
@@ -896,11 +1113,25 @@ function metrics() {
     (!tr.length && !rep.length && !fine.length && !fuel.length
       ? '<p class="notice">No activity in this period. Choose another date range or branch.</p>'
       : "") +
-    chart(
-      vehicles,
-      tr.filter((x) => x.end),
-      rep,
-      fine,
+    expenseCharts(vehicles, tr, fuel, rep, fine, lo, hi) +
+    "<h3>Vehicle expenses · NPR</h3>" +
+    table(
+      [
+        "Vehicle",
+        "Plate",
+        "Fuel",
+        "Maintenance",
+        "Fines",
+        "Total",
+        "Cost / km",
+      ],
+      breakdown.map(({ v, values }) => [
+        v.model,
+        v.plate,
+        ...[...expenseKeys, "Total", "Cost / km"].map((key) =>
+          values[key] === null ? "—" : fmt(values[key]),
+        ),
+      ]),
     ) +
     "<h3>Vehicle performance</h3>" +
     table(
@@ -919,7 +1150,9 @@ function metrics() {
     "<p>Idle hours estimate excludes driving and recorded downtime. Fuel economy uses complete full-tank intervals.</p><h3>Driver fines</h3>" +
     table(
       ["Driver", "Employee ID", "Total"],
-      db.Drivers.filter(match).map((x) => [
+      db.Drivers.filter((x) =>
+        selectedVehicle ? fine.some((y) => y.driver === x.name) : match(x),
+      ).map((x) => [
         x.name,
         x.employeeId,
         cash(
@@ -933,7 +1166,9 @@ function metrics() {
     "<h3>Supplier delivery</h3>" +
     table(
       ["Supplier", "Delivered", "On time"],
-      db.Suppliers.map((x) => {
+      db.Suppliers.filter(
+        (x) => !selectedVehicle || delivered.some((y) => y.supplier === x.name),
+      ).map((x) => {
         let a = delivered.filter((y) => y.supplier === x.name);
         return [
           x.name,
@@ -952,11 +1187,23 @@ if (sessionStorage.token || sessionStorage.uid != null)
     .catch(() => login());
 else login();
 document.addEventListener("visibilitychange", updateClock);
+document.addEventListener("visibilitychange", () => {
+  if (privateFleet && page === "Locations") {
+    positions = [];
+    refreshContent();
+    if (!document.hidden) refreshMap();
+  }
+});
 window.addEventListener("pageshow", updateClock);
 setInterval(updateClock, 1000);
+setInterval(() => {
+  if (privateFleet && page === "Locations" && u && !document.hidden)
+    refreshMap();
+}, 10000);
 setInterval(async () => {
   if (
     u &&
+    page !== "Locations" &&
     !modal.open &&
     !document.activeElement.matches("select,input,textarea")
   ) {

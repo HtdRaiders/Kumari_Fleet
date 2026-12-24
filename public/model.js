@@ -808,6 +808,8 @@ function view(db, u) {
       Issues: db.Issues.map(({ id, type, vehicle }) => ({ id, type, vehicle })),
     };
   let { d, v } = context(db, u);
+  if (!d || !v)
+    throw Error("This driver profile is unavailable. Choose another account.");
   for (let k of ["Fuel", "Trips", "Tickets", "Issues", "Movements"])
     s[k] = db[k].filter(
       (x) => x.driver === u.name || (k === "Movements" && available(db, d, x)),
@@ -821,6 +823,163 @@ function view(db, u) {
     ).map(({ name, type, status }) => ({ name, type, status })),
   };
 }
+const adminEntry = {
+  Trips: {
+    driver: "Drivers",
+    vehicle: "Vehicles",
+    start: "datetime-local",
+    end: "datetime-local",
+    from: "text",
+    to: "text",
+    purpose: purposes.filter((_, i) => i !== 1 && i !== 2),
+    startOdometer: "#",
+    endOdometer: "#",
+    preTrip: "check",
+    photo: "photo",
+  },
+  Fuel: {
+    driver: "Drivers",
+    vehicle: "Vehicles",
+    date: "datetime-local",
+    ...schema.Fuel,
+  },
+  Issues: {
+    driver: "Drivers",
+    vehicle: "Vehicles",
+    date: "datetime-local",
+    ...schema.Problem,
+  },
+  Tickets: {
+    driver: "Drivers",
+    vehicle: "Vehicles",
+    ...schema.Ticket,
+    time: "time",
+  },
+};
+const removable = [
+  "Vehicles",
+  "Drivers",
+  "Suppliers",
+  "Requests",
+  "Orders",
+  "Movements",
+  "Maintenance",
+  "Tickets",
+  "Issues",
+  "Fuel",
+  "Trips",
+  "Approvers",
+  "StatusLog",
+];
+function deleteInfo(db, k, x) {
+  const references = [];
+  const linked = (key, field, value) => {
+    const count = db[key].filter(
+      (a) => String(a[field]) === String(value),
+    ).length;
+    if (count) references.push(count + " " + key.toLowerCase());
+  };
+  if (k === "Vehicles") {
+    linked("Drivers", "defaultVehicle", x.plate);
+    for (const key of [
+      "Trips",
+      "Fuel",
+      "Maintenance",
+      "Issues",
+      "Tickets",
+      "Requests",
+      "Orders",
+      "StatusLog",
+    ])
+      linked(key, "vehicle", x.plate);
+  }
+  if (k === "Drivers") {
+    linked("Vehicles", "assignedDriver", x.name);
+    for (const key of [
+      "Trips",
+      "Fuel",
+      "Issues",
+      "Tickets",
+      "Movements",
+      "StatusLog",
+    ])
+      linked(key, "driver", x.name);
+  }
+  if (k === "Suppliers") {
+    for (const key of ["Orders", "Fuel", "Maintenance"])
+      linked(key, "supplier", x.name);
+    linked("Requests", "preferredSupplier", x.name);
+  }
+  if (k === "Requests") linked("Orders", "request", x.id);
+  if (k === "Issues")
+    for (const key of ["Requests", "Maintenance"]) linked(key, "issue", x.id);
+  if (k === "Movements") {
+    linked("Trips", "movement", x.reference);
+    if (x.actualDeparture && !x.confirmedAt)
+      references.push("an unfinished handover");
+  }
+  if (k === "Trips") {
+    if (!x.end) references.push("an active journey");
+    linked("Issues", "trip", x.id);
+  }
+  if (
+    k === "Approvers" &&
+    x.active === "Yes" &&
+    x.role === "Admin" &&
+    !db.Approvers.some(
+      (a) =>
+        a !== x &&
+        a.active === "Yes" &&
+        a.role === "Admin" &&
+        a.email === x.email,
+    )
+  )
+    references.push("the active pilot administrator");
+  const logs =
+    k === "Trips" ? db.StatusLog.filter((a) => a.trip === x.id).length : 0;
+  return {
+    blocked: references.length
+      ? "This record is linked to " +
+        references.join(", ") +
+        ". Resolve these links before deleting."
+      : "",
+    logs,
+  };
+}
+function removeRecord(db, k, id) {
+  if (!removable.includes(k)) throw Error("This record cannot be deleted");
+  const x = db[k].find((a) => a.id === id);
+  if (!x) throw Error("Record no longer exists");
+  const { blocked, logs } = deleteInfo(db, k, x);
+  if (blocked) throw Error(blocked);
+  db.sequences ??= {};
+  db.sequences[k] = Math.max(db.sequences[k] || 0, id);
+  if (logs) {
+    db.sequences.StatusLog = Math.max(
+      db.sequences.StatusLog || 0,
+      ...db.StatusLog.map((a) => a.id),
+    );
+    db.StatusLog = db.StatusLog.filter((a) => a.trip !== id);
+  }
+  db[k] = db[k].filter((a) => a !== x);
+  if (k === "Maintenance") {
+    const v = db.Vehicles.find((v) => v.plate === x.vehicle);
+    const previous = db.Maintenance.filter((a) => a.vehicle === x.vehicle).sort(
+      (a, b) => b.date.localeCompare(a.date),
+    )[0];
+    if (
+      v &&
+      v.serviceDate === x.nextDate &&
+      v.serviceKm === x.nextKm &&
+      previous
+    )
+      Object.assign(v, {
+        serviceDate: previous.nextDate,
+        serviceKm: previous.nextKm,
+      });
+  }
+}
+
 function save(db, u, { key: k, id, values = {}, action, target }) {
   let { d, v, t, m } = context(db, u),
     admin = u.role === "Admin",
@@ -832,7 +991,12 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
   function check(test, msg = "Access denied") {
     if (!test) throw Error(msg);
   }
-  check(Object.hasOwn(schema, k));
+  if (action === "Delete") {
+    check(admin);
+    return removeRecord(db, k, id);
+  }
+  const manual = admin && !id && Object.hasOwn(adminEntry, k);
+  check(manual || Object.hasOwn(schema, k));
   check(
     d
       ? [
@@ -849,7 +1013,7 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
   );
   let secure =
       k === "Start" && [purposes[1], purposes[2]].includes(values.purpose),
-    fields = { ...schema[k] },
+    fields = { ...(manual ? adminEntry[k] : schema[k]) },
     r = {};
   if (secure) {
     delete fields.to;
@@ -892,9 +1056,78 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
     r[key] = x;
   }
   function add(key, obj) {
-    obj.id = db[key].length + 1;
+    db.sequences ??= {};
+    obj.id = db.sequences[key] =
+      Math.max(db.sequences[key] || 0, ...db[key].map((a) => a.id)) + 1;
     db[key].push(obj);
     return obj;
+  }
+  if (manual) {
+    const vehicle = db.Vehicles.find((a) => a.plate === r.vehicle);
+    const person = db.Drivers.find((a) => a.name === r.driver);
+    check(vehicle && person, "Choose a valid driver and vehicle");
+    check(
+      (r.start || r.date).slice(0, 10) <= day0,
+      "Use today or an earlier date",
+    );
+    if (k === "Trips") {
+      check(
+        time(r.end) > time(r.start) && time(r.end) <= time(date),
+        "Check trip times",
+      );
+      check(r.endOdometer >= r.startOdometer, "Check the end reading");
+      const vehicleTrips = db.Trips.filter((a) => a.vehicle === r.vehicle);
+      check(
+        !db.Trips.some(
+          (a) =>
+            (a.driver === r.driver || a.vehicle === r.vehicle) &&
+            time(a.start) < time(r.end) &&
+            (!a.end || time(a.end) > time(r.start)),
+        ),
+        "Overlapping vehicle or driver trip",
+      );
+      check(
+        vehicleTrips.every((a) =>
+          time(a.start) >= time(r.end)
+            ? a.startOdometer >= r.endOdometer
+            : a.endOdometer <= r.startOdometer,
+        ),
+        "Readings conflict with another trip",
+      );
+      const trip = add(k, {
+        ...r,
+        branch: vehicle.branch,
+        date: r.start.slice(0, 10),
+        distance: r.endOdometer - r.startOdometer,
+        minutes: Math.round((time(r.end) - time(r.start)) / 60000),
+        category: "Regular",
+        status: "Closed",
+      });
+      for (const [timestamp, oldStatus, newStatus] of [
+        [r.start, "Idle", "Driving"],
+        [r.end, "Driving", "Idle"],
+      ])
+        add("StatusLog", {
+          timestamp,
+          oldStatus,
+          newStatus,
+          trip: trip.id,
+          driver: r.driver,
+          vehicle: r.vehicle,
+        });
+      vehicle.odometer = Math.max(vehicle.odometer, r.endOdometer);
+      if (vehicle.status === "Idle" && time(vehicle.lastChange) < time(r.end))
+        vehicle.lastChange = r.end;
+      return;
+    }
+    if (k === "Issues")
+      return add(k, {
+        ...r,
+        status: "Open",
+        urgency: r.safe === "No" ? "Critical" : "Medium",
+      });
+    if (k === "Tickets") return add(k, { ...r, status: "Unpaid" });
+    v = vehicle;
   }
   let base = { date, driver: u.name, vehicle: v?.plate };
   function change(status, trip) {
@@ -927,7 +1160,9 @@ function save(db, u, { key: k, id, values = {}, action, target }) {
       "Vehicle has an unresolved critical issue",
     );
     let from =
-      db.Trips.filter((x) => x.vehicle === v.plate).at(-1)?.to || d.branch;
+      db.Trips.filter((x) => x.vehicle === v.plate).sort(
+        (a, b) => time(b.start) - time(a.start),
+      )[0]?.to || d.branch;
     if (secure) {
       let a = db.Movements.find((x) => x.reference === r.movement);
       check(

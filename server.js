@@ -7,6 +7,31 @@ let db = fs.existsSync("pilot.json")
     : seed(),
   sessions = new Map();
 expandPilot(db);
+const keys = fs.existsSync("private-access.json")
+  ? JSON.parse(fs.readFileSync("private-access.json"))
+  : null;
+const positions = new Map();
+const activeTrip = (name) =>
+  db.Trips.find(
+    (t) =>
+      t.driver === name &&
+      t.status === "Open" &&
+      t.category === "Regular" &&
+      !t.movement,
+  );
+function expire() {
+  const clock = Date.now();
+  for (const [id, s] of sessions) if (clock >= s.until) sessions.delete(id);
+  for (const [name, p] of positions)
+    if (
+      clock - p.at >= 120000 ||
+      !sessions.has(p.owner) ||
+      activeTrip(name)?.id !== p.trip
+    )
+      positions.delete(name);
+}
+setInterval(expire, 5000).unref();
+
 http
   .createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
@@ -28,6 +53,15 @@ http
             woff2: "font/woff2",
           }[file.split(".").pop()],
         );
+        if (file === "index.html" && keys)
+          return res.end(
+            fs
+              .readFileSync("public/index.html", "utf8")
+              .replace(
+                "<head>",
+                '<head><meta name="private-fleet" content="enabled">',
+              ),
+          );
         return res.end(fs.readFileSync("public/" + file));
       }
       if (
@@ -40,20 +74,57 @@ http
         data += b;
         if (data.length > 16000000) throw Error("File too large");
       }
+      expire();
       let q = JSON.parse(data),
         token = req.headers.authorization,
-        u = sessions.get(token);
+        u = sessions.get(token)?.user;
       if (q.logout) {
         sessions.delete(token);
+        expire();
         return res.end("{}");
       }
       if (Number.isInteger(q.login) && users[q.login]) {
         token = randomUUID();
         u = users[q.login];
-        sessions.set(token, u);
+        if (
+          keys &&
+          (!Object.hasOwn(keys, u.email) ||
+            typeof keys[u.email] !== "string" ||
+            keys[u.email].length < 16 ||
+            keys[u.email] !== q.access)
+        )
+          throw Error("Invalid access key");
+        sessions.set(token, { user: u, until: Date.now() + 8 * 3600000 });
       }
       if (!u) {
         res.statusCode = 401;
+        return res.end("{}");
+      }
+      if (q.location) {
+        if (!keys || u.role !== "Driver")
+          throw Error("Location sharing unavailable");
+        const { lat, lng, accuracy, trip, stop } = q.location;
+        if (stop) {
+          if (positions.get(u.name)?.owner === token) positions.delete(u.name);
+        } else {
+          if (
+            !trip ||
+            activeTrip(u.name)?.id !== trip ||
+            ![lat, lng, accuracy].every(Number.isFinite) ||
+            Math.abs(lat) > 90 ||
+            Math.abs(lng) > 180 ||
+            accuracy < 0
+          )
+            throw Error("A regular trip and valid position are required");
+          positions.set(u.name, {
+            owner: token,
+            lat,
+            lng,
+            accuracy,
+            trip,
+            at: Date.now(),
+          });
+        }
         return res.end("{}");
       }
       if (q.key) {
@@ -63,7 +134,17 @@ http
         fs.renameSync("pilot.tmp", "pilot.json");
         db = next;
       }
-      res.end(JSON.stringify({ token, u, db: view(db, u) }));
+      expire();
+      const snapshot = view(db, u);
+      const points =
+        keys && u.role === "Admin"
+          ? Array.from(positions, ([driver, { owner, ...point }]) => ({
+              driver,
+              ...point,
+              age: Date.now() - point.at,
+            }))
+          : [];
+      res.end(JSON.stringify({ token, u, db: snapshot, points }));
     } catch (e) {
       res.statusCode = 400;
       res.end(JSON.stringify({ error: e.message }));

@@ -10,6 +10,22 @@ Choose a role and use Sign in. Ram can start the approved cash movement SM-100. 
 
 ## Scope
 
-This is simulated data only. Anyone with the URL can choose any pilot profile. There are ten fixed driver sign-ins. The expanded pilot adds six branches once to each existing dataset. Creating a driver profile does not provision credentials. The standalone version has no server-side isolation. Do not use real bank, personal or secure transport details. Photos are stored with the records. Historical sample records omit media. Dates and times follow Nepal Standard Time (UTC+05:45). New pilot data is dated relative to the day it is created. Existing records retain their dates. The dashboard groups records by creation or service date. Idle time is an estimate based on elapsed calendar hours minus driving and logged downtime. Incidents remain visible after handover for review.
+In the static and unconfigured demos anyone with the URL can choose any pilot profile. These modes show illustrative map pins and never request GPS. There are ten fixed driver sign-ins. The expanded pilot adds six branches once to each existing dataset. Creating a driver profile does not provision credentials. The standalone version has no server-side isolation. Do not use real bank, personal or secure transport details. Photos are stored with the records. Historical sample records omit media. Dates and times follow Nepal Standard Time (UTC+05:45). New pilot data is dated relative to the day it is created. Existing records retain their dates. The dashboard groups records by creation or service date. Idle time is an estimate based on elapsed calendar hours minus driving and logged downtime. Incidents remain visible after handover for review.
 
 Manrope and Lucide license terms are in LICENSES.txt.
+
+## Private phone location pilot
+
+Use a dedicated private host with Node 22 or newer. The GitHub Pages version runs independently and cannot receive live positions.
+
+1. Extract the ZIP into a private directory outside the public web root. From there run `node access.js` once. This creates a restricted private-access.json file containing individual random access keys. Keep it out of Git and distribute each key only to its user. The admin is admin@kumari.example. The first driver Ram uses pilot0@kumari.example. Other pilot addresses follow the zero-based order in public/model.js, skipping indices 4 and 5 for drivers.
+2. Run `node server.js` from that same directory. With the keys file present, sign-in requires an access key. Without it the server runs an open simulation with GPS disabled. Sessions expire after eight hours. Restart the process to invalidate all sessions.
+3. Serve the Node process through a private HTTPS reverse proxy with a trusted certificate. Restrict port 3000 to the proxy. Forward the Authorization header and disable request body logging. Do not serve the project directory or expose private-access.json. Use one server process because the shared locations live in memory.
+4. On the phone, open the private HTTPS URL, sign in as a driver, start a regular trip and tap Share location. Grant browser permission and keep Home visible. The driver can tap Stop sharing. Hiding the page, signing out or ending the trip stops sharing. No location control is available for secure movements.
+5. Sign in as Admin on another device and open Driver map. The overview uses a local Nepal outline with numbered positions, coordinates, accuracy and Nepal time. Position requests run about every 15 seconds, the map refreshes every 10 seconds, and positions are marked stale at 45 seconds. Only the most recent point per driver is held, never a route. A disconnected phone's last point expires after two minutes. Private GPS is a foreground pilot and cannot track a phone reliably in the background.
+
+## Admin workflow
+
+Choose KPI dashboard, filter by date, branch and vehicle, then select a comparison bar for individual expense records. Cost per km divides fuel, maintenance and fines by completed distance. Orders are excluded to avoid double counting. Use New on each record list to enter data. Trip backfill accepts completed regular journeys only. Status entries are automatic. Deleting a completed trip removes its related status entries and preserves the odometer. Linked records must be resolved before deletion. Settings can be edited in place.
+
+Map outline derived from Natural Earth, 1:50m Admin 0 Countries, public domain. The map is for orientation only.
