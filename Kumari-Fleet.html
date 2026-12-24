@@ -14,11 +14,14 @@
 }
 :root {
   --ink: #1e293b;
-  --muted: #64748b;
+  --muted: #475569;
+  color-scheme: light;
   --blue: #003893;
   --navy: #002561;
   --yellow: #ffc72c;
   --yellow-hover: #e5b01f;
+  --teal: #4dbcd8;
+  --teal-hover: #32a9c5;
   --white: #ffffff;
   --line: #e2e8f0;
   --light: #f4f6f9;
@@ -41,7 +44,7 @@ input,
 select,
 textarea {
   font: inherit;
-  color: inherit;
+  color: var(--ink);
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -253,7 +256,7 @@ select {
 }
 .primary {
   background: var(--yellow);
-  color: var(--white);
+  color: var(--navy);
   border-color: transparent;
 }
 .primary:hover {
@@ -311,6 +314,7 @@ aside .brand svg {
   width: 35px;
 }
 nav button {
+  background: transparent;
   border: none;
   justify-content: start;
   color: #ffffff;
@@ -917,7 +921,7 @@ output:not(:empty) {
   }
 }
 
-/* Kumari Bank corporate palette */
+/* Blue, teal and yellow brand palette */
 :root {
   color: var(--ink);
   background: var(--light);
@@ -1063,6 +1067,668 @@ tr:first-child {
   aside.show + .shade {
     background: #00256166;
   }
+}
+
+/* Refined fleet workspace */
+:root {
+  font-size: 15px;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body {
+  min-width: 320px;
+}
+button,
+input,
+select,
+textarea {
+  border-radius: 13px;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #4dbcd888;
+  outline-offset: 2px;
+}
+.layout {
+  grid-template-columns: 264px minmax(0, 1fr);
+}
+.layout > aside {
+  background:
+    radial-gradient(ellipse at top left, #174d9b 0, transparent 42%),
+    linear-gradient(170deg, #003893, #002561 88%);
+  border: 0;
+  padding: 26px 15px 18px;
+  box-shadow: 10px 0 30px #00256112;
+}
+aside .brand {
+  margin: 0 10px 23px;
+  letter-spacing: -0.8px;
+}
+.workspace-label,
+.eyebrow {
+  display: block;
+  margin: 0 12px 10px;
+  color: #d4e2f7;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+nav button {
+  position: relative;
+  padding: 10px 13px;
+  border-radius: 12px;
+  margin: 3px 0;
+  color: var(--white);
+  font-size: 13.5px;
+}
+nav button svg {
+  width: 19px;
+  height: 19px;
+  opacity: 0.9;
+}
+nav button.active {
+  background: var(--teal);
+  color: var(--navy);
+  box-shadow: 0 6px 16px #001d4b4d;
+}
+nav button.active svg {
+  color: var(--navy);
+}
+.side-note {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 25px 5px 0;
+  padding: 14px 12px;
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+  background: #ffffff0d;
+  color: #fff;
+}
+.side-note b,
+.side-note small {
+  display: block;
+  margin: 0;
+  color: #fff;
+}
+.side-note b {
+  font-size: 12px;
+}
+.side-note small {
+  margin-top: 3px;
+  color: #c4d5ed;
+  font-size: 10px;
+}
+.pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 0 5px #4dbcd824;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 8px #4dbcd80c;
+  }
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: 76px;
+  padding: 13px clamp(18px, 4vw, 54px);
+  background: var(--navy);
+  border-bottom: 3px solid var(--yellow);
+  box-shadow: 0 5px 18px #00256115;
+}
+.top-date {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+}
+.top-date > svg {
+  color: var(--yellow);
+  width: 18px;
+}
+.top-chip {
+  margin-left: 3px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  color: var(--navy);
+  background: var(--teal);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.user b {
+  font-size: 13px;
+}
+.user small {
+  color: #d4e2f7;
+}
+#body {
+  max-width: 1320px;
+  padding: clamp(24px, 3.2vw, 46px) clamp(18px, 4vw, 54px);
+}
+.page-head {
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 23px;
+}
+.page-title .eyebrow {
+  margin: 0 0 7px;
+  color: var(--muted);
+}
+.page-title h2 {
+  font-size: clamp(27px, 3vw, 36px);
+  letter-spacing: -1.4px;
+  line-height: 1.12;
+}
+.page-title p {
+  margin-top: 7px;
+  font-size: 13px;
+}
+.page-head > button {
+  min-height: 46px;
+  padding: 0 18px;
+  box-shadow: 0 6px 14px #4dbcd83a;
+}
+.filters {
+  gap: 10px;
+  margin: 12px 0 22px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #ffffffb8;
+}
+.filters select,
+.filters input {
+  min-height: 42px;
+  border-radius: 11px;
+}
+.card,
+.action,
+.table {
+  border-radius: 18px;
+  border-color: var(--line);
+  box-shadow: 0 5px 20px #15365b0a;
+}
+.card {
+  padding: 21px;
+}
+.card:hover,
+.live:hover,
+.record:hover {
+  border-color: #c4d3e5;
+  box-shadow: 0 10px 24px #15365b12;
+}
+.stats,
+.actions {
+  gap: 16px;
+}
+.count {
+  position: relative;
+  overflow: hidden;
+  min-height: 126px;
+  padding: 19px;
+  border-radius: 18px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  box-shadow: 0 5px 18px #15365b09;
+}
+.count:before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--teal);
+}
+.count span {
+  color: var(--muted);
+  font-weight: 650;
+}
+.count span svg {
+  color: var(--blue);
+}
+.count strong {
+  margin-top: 12px;
+  color: var(--navy);
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+.count.selected {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px #4dbcd82b;
+  background: #f9fbff;
+}
+.vehicle {
+  min-height: 218px;
+  border: 1px solid #d8e1ee;
+  border-radius: 22px;
+  background-color: #edf3fa;
+  box-shadow: 0 12px 28px #0025610c;
+}
+.vehicle > div {
+  min-height: 218px;
+  padding: 27px 30px;
+  background: linear-gradient(90deg, #f4f6f9 0%, #f4f6f9e8 47%, #f4f6f900 86%);
+}
+.vehicle h2 {
+  margin-top: 15px;
+  font-size: clamp(23px, 3vw, 31px);
+}
+.vehicle > div > b {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 5px 9px;
+  border: 1px solid #d5dfec;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.vehicle p {
+  margin-top: 11px;
+}
+.action {
+  min-height: 136px;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #15365b0a;
+}
+.action:not(.primary):hover {
+  color: var(--blue);
+  border-color: #b6c8df;
+  background: #f9fbff;
+}
+.action svg {
+  padding: 8px;
+  width: 45px;
+  height: 45px;
+  border-radius: 14px;
+  background: #fff6d8;
+  color: var(--navy);
+}
+.action.primary svg {
+  background: #ffffff85;
+}
+.live,
+.record {
+  border-radius: 15px;
+  padding: 14px 16px;
+  border-color: var(--line);
+}
+.live div b,
+.record div b {
+  color: var(--navy);
+}
+.tile {
+  background: #fff6d8;
+  color: var(--navy);
+}
+.pill {
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  font-size: 11px;
+}
+.pill.green {
+  background: #eaf4ee;
+  color: #236444;
+  border-color: #d4e9da;
+}
+.pill.red {
+  background: #fff0ed;
+  color: #9c3226;
+  border-color: #f4d5ce;
+}
+.pill.amber {
+  background: #fff5d8;
+  color: #725100;
+  border-color: #f4df9a;
+}
+.pill.blue {
+  background: #eaf1fb;
+  color: var(--blue);
+  border-color: #d3e0f2;
+}
+.table {
+  box-shadow: 0 5px 20px #15365b0a;
+}
+table {
+  min-width: 600px;
+}
+tr:first-child {
+  background: #f5f8fc;
+}
+th,
+td {
+  padding: 14px 16px;
+}
+td {
+  color: var(--ink);
+}
+tr:hover:not(:first-child) {
+  background: #f9fbfe;
+}
+.graph {
+  padding: 23px;
+}
+.graph h3,
+h3 {
+  color: var(--blue);
+}
+.graph h3 {
+  font-size: 17px;
+}
+.measure {
+  margin: 21px 0;
+}
+.measure div {
+  background: #edf2f8;
+}
+.measure b {
+  background: linear-gradient(90deg, #003893, #4dbcd8);
+}
+.notice {
+  border: 1px solid #f1e1a4;
+  border-left: 4px solid var(--yellow);
+  background: #fff9e8;
+}
+.site-footer {
+  margin-top: 24px;
+  padding: 17px clamp(18px, 4vw, 54px);
+  background: var(--navy);
+  color: #dbe6f4;
+  letter-spacing: 0.01em;
+}
+.site-footer span {
+  margin: 0 5px;
+  color: var(--teal);
+}
+.hero-note {
+  max-width: 440px;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.login .art {
+  background:
+    radial-gradient(ellipse at 20% 25%, #ffffff 0%, #f4f6f9 62%), var(--light);
+}
+.login h1 {
+  max-width: 680px;
+  margin-top: clamp(45px, 9vh, 118px);
+  color: var(--navy);
+}
+.login h1 em {
+  color: var(--blue);
+  position: relative;
+}
+.login h1 em:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+  width: 60%;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--yellow);
+}
+.signin {
+  background: #fff;
+}
+.box {
+  width: min(100%, 440px);
+}
+.box h2 {
+  margin-top: 4px;
+  color: var(--navy);
+}
+.pilot {
+  background: #e9f8fb;
+  color: var(--navy);
+}
+.pilot b {
+  background: var(--teal);
+  box-shadow: 0 0 0 4px #4dbcd82b;
+}
+.role {
+  border-color: var(--line);
+  box-shadow: 0 3px 10px #15365b07;
+}
+.role:hover {
+  border-color: #aebfda;
+  background: #f9fbff;
+}
+.role.chosen {
+  background: #f0fbfd;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px #4dbcd824;
+}
+.chosen .tile {
+  background: var(--teal);
+  color: var(--navy);
+}
+.box .wide {
+  min-height: 56px;
+  border-radius: 14px;
+}
+.role,
+.action:not(.primary),
+.live,
+.record,
+.soft {
+  color: var(--ink);
+}
+.primary,
+.action.primary,
+nav button.active {
+  background: var(--teal);
+  color: var(--navy);
+  border-color: var(--teal);
+}
+.primary:hover,
+.action.primary:hover,
+nav button.active:hover {
+  background: var(--teal-hover);
+  border-color: var(--teal-hover);
+  color: var(--navy);
+}
+.primary svg,
+.action.primary svg,
+nav button.active svg {
+  color: var(--navy);
+}
+.action svg {
+  background: #e9f8fb;
+  color: #147f99;
+}
+.action.primary svg {
+  background: #ffffff75;
+}
+header .menu,
+header .exit {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--navy);
+}
+header .exit:hover,
+header .menu:hover {
+  background: var(--teal-hover);
+  border-color: var(--teal-hover);
+}
+.page-head > button {
+  box-shadow: 0 6px 14px #4dbcd83a;
+}
+@media (max-width: 950px) {
+  .layout {
+    display: block;
+  }
+  .layout > aside {
+    width: min(300px, calc(100vw - 44px));
+    top: 76px;
+    height: calc(100dvh - 76px);
+    padding-top: 20px;
+  }
+  .menu {
+    background: #ffffff16;
+    color: #fff;
+    border-color: #ffffff35;
+  }
+  .menu:hover {
+    background: #ffffff26;
+  }
+  .page-head {
+    align-items: flex-start;
+  }
+  .page-head > button {
+    flex: none;
+  }
+  .side-note {
+    margin-top: 18px;
+  }
+  .site-footer {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 760px) {
+  header {
+    min-height: 67px;
+    padding: 10px 14px;
+  }
+  .top-date {
+    gap: 6px;
+    font-size: 11px;
+  }
+  .top-chip {
+    display: none;
+  }
+  .user b {
+    font-size: 12px;
+  }
+  .user small {
+    font-size: 10px;
+  }
+  .layout > aside {
+    top: 67px;
+    height: calc(100dvh - 67px);
+  }
+  .workspace-label {
+    margin-left: 10px;
+  }
+  #body {
+    padding: 24px 16px 30px;
+  }
+  .page-head {
+    gap: 12px;
+  }
+  .page-title h2 {
+    font-size: 27px;
+  }
+  .page-title p {
+    max-width: 38ch;
+    font-size: 12px;
+  }
+  .page-head > button {
+    min-height: 42px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .filters {
+    padding: 10px;
+    border-radius: 14px;
+  }
+  .count {
+    min-height: 109px;
+    padding: 14px 12px;
+  }
+  .count strong {
+    font-size: 27px;
+  }
+  .vehicle,
+  .vehicle > div {
+    min-height: 190px;
+  }
+  .vehicle > div {
+    padding: 19px;
+    background: linear-gradient(
+      90deg,
+      #f4f6f9 0%,
+      #f4f6f9eb 55%,
+      #f4f6f900 100%
+    );
+  }
+  .action {
+    min-height: 122px;
+  }
+  .site-footer {
+    padding: 15px 18px;
+    font-size: 11px;
+  }
+  .hero-note {
+    display: none;
+  }
+  .login h1 {
+    margin-top: 19px;
+  }
+}
+@media (max-width: 420px) {
+  .page-head {
+    display: block;
+  }
+  .page-head > button {
+    margin-top: 14px;
+  }
+  .top-date > svg {
+    display: none;
+  }
+  .user {
+    max-width: 44vw;
+  }
+  .user b,
+  .user small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+select option {
+  color: var(--ink);
+  background: var(--white);
+}
+.role small, .record small, .live small, .count span {
+  color: var(--muted);
+  font-weight: 650;
+}
+.top-date time { white-space: nowrap; }
+@media (max-width: 420px) {
+  header { gap: 6px; padding-inline: 9px; }
+  .user { min-width: 0; }
 }
 </style></head><body><main></main><dialog></dialog><output></output><script>/**
  * @license lucide v1.96.0 - ISC
@@ -1260,10 +1926,12 @@ const schema = {
 };
 const day = 86400000,
   iso = (n) => new Date(n).toISOString().slice(0, 19),
-  stamp = (d) => iso(Date.UTC(2026, 10, 2, 14) - d * day),
+  // Records use Nepal wall time without a timezone suffix (UTC+05:45).
+  nepalTime = () => Date.now() + 345 * 60000,
+  stamp = (d) => iso(nepalTime() - d * day),
   dt = (d) => stamp(d).slice(0, 10),
   time = (s) => Date.parse(s + "Z"),
-  now = (db) => iso(Date.now() - db.epoch + time(stamp(0))),
+  now = () => stamp(0),
   today = (db) => now(db).slice(0, 10);
 function seed() {
   let db = {
@@ -1470,8 +2138,8 @@ function seed() {
     from: [M, L, H][i],
     to: [H, H, M][i],
     branch: branch(i),
-    plannedDeparture: dt(0) + "T" + [15, 10, 17][i] + ":00",
-    plannedArrival: dt(0) + "T" + [16, 12, 18][i] + ":00",
+    plannedDeparture: stamp([-1, 4, -3][i] / 24).slice(0, 16),
+    plannedArrival: stamp([-2, 2, -4][i] / 24).slice(0, 16),
     escorts: "Pilot escort " + i,
     ...decision(i === 2 ? "Pending" : "Approved"),
     status: i === 1 ? "In Transit" : "Scheduled",
@@ -1479,14 +2147,14 @@ function seed() {
   }));
   Object.assign(db.Movements[1], {
     driver: names[1],
-    actualDeparture: dt(0) + "T10:00:00",
+    actualDeparture: stamp(4 / 24),
     seal: "SE-12",
     escortPresent: true,
     routeApproved: true,
     phoneCharged: true,
   });
   db.Trips.push({
-    date: dt(0),
+    date: db.Movements[1].actualDeparture.slice(0, 10),
     start: db.Movements[1].actualDeparture,
     vehicle: plates[1],
     driver: names[1],
@@ -1964,7 +2632,7 @@ const title = (k) =>
     k.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()),
   button = (s, fn, i = "", cls = "primary") =>
     `<button class="${cls}" onclick="${fn}">${i ? icon(i) : ""}${s}</button>`,
-  brand = `<div class="brand"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#FFC72C"/><path fill="#002561" d="M10 10h7v24h-7zm9 11L28 10h8l-11 12 11 12h-9l-8-10z"/></svg>Kumari Fleet</div>`;
+  brand = `<div class="brand"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#4DBCD8"/><path fill="#002561" d="M10 10h7v24h-7zm9 11L28 10h8l-11 12 11 12h-9l-8-10z"/></svg>Kumari Fleet</div>`;
 function toast(s) {
   $("output").textContent = s;
   clearTimeout(timer);
@@ -2007,7 +2675,7 @@ async function api(q = {}) {
 function login() {
   page = "";
   modal.close();
-  main.innerHTML = `<div class="login"><section class="art">${brand}<h1>Every journey,<br><em>accounted for.</em></h1></section><section class="signin"><div class="box"><small class="pilot"><b></b>Pilot environment</small><h2>Welcome back</h2><p>Choose your role to sign in to Kumari Fleet.</p>
+  main.innerHTML = `<div class="login"><section class="art">${brand}<h1>Every journey,<br><em>accounted for.</em></h1><div class="hero-note">A clearer view of every vehicle, trip and handover.</div></section><section class="signin"><div class="box"><small class="pilot"><b></b>Pilot demo</small><h2>Welcome back</h2><p>Choose your role to explore daily fleet operations.</p>
 ${[0, 4, 5].map((n, i) => `<button class="role ${roleIndex === i ? "chosen" : ""}" onclick="roleIndex=${i};selected=${n};login()"><span class="tile">${icon(["steering-wheel", "shield-check", "shopping-bag"][i].replace("steering-wheel", "car-front"))}</span><span>${users[n].role}<small>${["Log trips, fuel and issues", "Manage fleet and approvals", "Manage suppliers and orders"][i]}</small></span><b></b></button>`).join("")}
 <label>Demo account<select onchange="selected=+this.value">${users.map((a, i) => (a.role === users[selected].role ? `<option value="${i}" ${selected === i ? "selected" : ""}>${a.name} · ${a.branch}</option>` : "")).join("")}</select></label>
 ${button("Sign in " + icon("arrow-right"), "enter()", "", "primary wide")}<footer>${icon("info")} Simulated data only</footer></div></section></div>`;
@@ -2059,6 +2727,26 @@ const headings = {
   Orders: "Purchase orders",
   StatusLog: "Status log",
 };
+const pageDescriptions = {
+  Live: "See vehicle availability and driver assignments at a glance.",
+  Dashboard: "Track distance, cost, utilization and delivery performance.",
+  Alerts: "Prioritize the items that need attention across your fleet.",
+  Approvals: "Review requests and movements waiting for a decision.",
+  Movements: "Monitor protected transfers from approval through handover.",
+  Vehicles: "Keep vehicle details, documents and service dates current.",
+  Drivers: "Manage driver profiles, assignments and license status.",
+  Trips: "Review trip activity, distance and open journeys.",
+  Fuel: "Follow fuel usage and receipt records by vehicle.",
+  Issues: "Track reported vehicle issues and their resolution.",
+  Maintenance: "Plan service work and review fleet maintenance spend.",
+  Tickets: "Keep traffic tickets and payment status in view.",
+  Requests: "Review purchase requests and approval progress.",
+  Orders: "Manage supplier orders and delivery follow-up.",
+  Suppliers: "Maintain approved suppliers and contact details.",
+  StatusLog: "Review the history of vehicle and driver status changes.",
+  Settings: "Adjust operating thresholds for the pilot workspace.",
+  Approvers: "Manage who can approve requests and secure movements.",
+};
 const heading = (k) => headings[k] || k,
   driver = () => u.role === "Driver",
   admin = () => u.role === "Admin";
@@ -2075,7 +2763,7 @@ function render() {
     : admin()
       ? Object.keys(nav).slice(1)
       : ["Orders", "Requests", "Suppliers"];
-  main.innerHTML = `<div class="layout"><aside>${brand}<nav>${list.map((k) => button(heading(k), "go('" + k + "')", nav[k], page === k ? "active" : "")).join("")}</nav></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="muted">${icon("calendar-days")} ${dateLabel(today(db))} · Pilot</div><div class="user"><b>${esc(u.name)}</b><small>${u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Bank Limited · Kumari Fleet · Simulated pilot</footer></article></div>`;
+  main.innerHTML = `<div class="layout"><aside>${brand}<div class="workspace-label">FLEET OPERATIONS</div><nav>${list.map((k) => button(heading(k), "go('" + k + "')", nav[k], page === k ? "active" : "")).join("")}</nav><div class="side-note"><span class="pulse"></span><span><b>Pilot workspace</b><small>Simulated operational data</small></span></div></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="top-date">${icon("calendar-days")} <time datetime="${today(db)}">${dateLabel(today(db))}</time><span class="top-chip">Pilot demo</span></div><div class="user"><b>${esc(u.name)}</b><small>${u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Fleet <span>·</span> Simulated pilot workspace <span>·</span> For demonstration</footer></article></div>`;
   $(".exit").title = "Sign out";
   refreshContent();
 }
@@ -2104,7 +2792,7 @@ function refreshContent() {
   $("#body").innerHTML =
     k === "Home"
       ? home()
-      : `<div class="bar"><h2>${heading(k)}</h2>${create ? button("New " + singular(k), "openForm('" + k + "')", "plus") : ""}</div>
+      : `<div class="bar page-head"><div class="page-title"><span class="eyebrow">FLEET OPERATIONS</span><h2>${heading(k)}</h2><p>${pageDescriptions[k] || "Manage this area of the fleet workspace."}</p></div>${create ? button("New " + singular(k), "openForm('" + k + "')", "plus") : ""}</div>
 <div class="filters">${branchable ? `<select aria-label="Branch" onchange="branch=this.value;refreshContent()"><option value="">All branches</option>${choose(branches, branch)}</select>` : ""}
 ${k === "Dashboard" ? `<label>From<input type="date" value="${from || dt(7)}" onchange="from=this.value;refreshContent()"></label><label>To<input type="date" value="${to || today(db)}" onchange="to=this.value;refreshContent()"></label>` : ""}
 ${k === "Movements" ? `<select onchange="filter=this.value;refreshContent()"><option value="">Today & outstanding</option>${choose(["All dates", "Scheduled", "In Transit", "Delivered", "Overdue", "Incident"], filter)}</select>` : ""}</div>
@@ -2635,7 +3323,17 @@ if (sessionStorage.token || sessionStorage.uid != null)
     .then(() => go("Home"))
     .catch(() => login());
 else login();
+function updateHeaderDate() {
+  const label = $(".top-date time");
+  const date = today(db);
+  if (label && label.dateTime !== date) {
+    label.dateTime = date;
+    label.textContent = dateLabel(date);
+  }
+}
+document.addEventListener("visibilitychange", updateHeaderDate);
 setInterval(async () => {
+  updateHeaderDate();
   if (
     u &&
     !modal.open &&

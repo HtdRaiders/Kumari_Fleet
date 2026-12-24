@@ -181,10 +181,12 @@ const schema = {
 };
 const day = 86400000,
   iso = (n) => new Date(n).toISOString().slice(0, 19),
-  stamp = (d) => iso(Date.UTC(2026, 10, 2, 14) - d * day),
+  // Records use Nepal wall time without a timezone suffix (UTC+05:45).
+  nepalTime = () => Date.now() + 345 * 60000,
+  stamp = (d) => iso(nepalTime() - d * day),
   dt = (d) => stamp(d).slice(0, 10),
   time = (s) => Date.parse(s + "Z"),
-  now = (db) => iso(Date.now() - db.epoch + time(stamp(0))),
+  now = () => stamp(0),
   today = (db) => now(db).slice(0, 10);
 function seed() {
   let db = {
@@ -391,8 +393,8 @@ function seed() {
     from: [M, L, H][i],
     to: [H, H, M][i],
     branch: branch(i),
-    plannedDeparture: dt(0) + "T" + [15, 10, 17][i] + ":00",
-    plannedArrival: dt(0) + "T" + [16, 12, 18][i] + ":00",
+    plannedDeparture: stamp([-1, 4, -3][i] / 24).slice(0, 16),
+    plannedArrival: stamp([-2, 2, -4][i] / 24).slice(0, 16),
     escorts: "Pilot escort " + i,
     ...decision(i === 2 ? "Pending" : "Approved"),
     status: i === 1 ? "In Transit" : "Scheduled",
@@ -400,14 +402,14 @@ function seed() {
   }));
   Object.assign(db.Movements[1], {
     driver: names[1],
-    actualDeparture: dt(0) + "T10:00:00",
+    actualDeparture: stamp(4 / 24),
     seal: "SE-12",
     escortPresent: true,
     routeApproved: true,
     phoneCharged: true,
   });
   db.Trips.push({
-    date: dt(0),
+    date: db.Movements[1].actualDeparture.slice(0, 10),
     start: db.Movements[1].actualDeparture,
     vehicle: plates[1],
     driver: names[1],

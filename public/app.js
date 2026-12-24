@@ -103,7 +103,7 @@ async function api(q = {}) {
 function login() {
   page = "";
   modal.close();
-  main.innerHTML = `<div class="login"><section class="art">${brand}<h1>Every journey,<br><em>accounted for.</em></h1><div class="hero-note">A clearer view of every vehicle, trip and handover.</div></section><section class="signin"><div class="box"><small class="pilot"><b></b>Realistic pilot demo</small><h2>Welcome back</h2><p>Choose your role to explore daily fleet operations.</p>
+  main.innerHTML = `<div class="login"><section class="art">${brand}<h1>Every journey,<br><em>accounted for.</em></h1><div class="hero-note">A clearer view of every vehicle, trip and handover.</div></section><section class="signin"><div class="box"><small class="pilot"><b></b>Pilot demo</small><h2>Welcome back</h2><p>Choose your role to explore daily fleet operations.</p>
 ${[0, 4, 5].map((n, i) => `<button class="role ${roleIndex === i ? "chosen" : ""}" onclick="roleIndex=${i};selected=${n};login()"><span class="tile">${icon(["steering-wheel", "shield-check", "shopping-bag"][i].replace("steering-wheel", "car-front"))}</span><span>${users[n].role}<small>${["Log trips, fuel and issues", "Manage fleet and approvals", "Manage suppliers and orders"][i]}</small></span><b></b></button>`).join("")}
 <label>Demo account<select onchange="selected=+this.value">${users.map((a, i) => (a.role === users[selected].role ? `<option value="${i}" ${selected === i ? "selected" : ""}>${a.name} · ${a.branch}</option>` : "")).join("")}</select></label>
 ${button("Sign in " + icon("arrow-right"), "enter()", "", "primary wide")}<footer>${icon("info")} Simulated data only</footer></div></section></div>`;
@@ -191,7 +191,7 @@ function render() {
     : admin()
       ? Object.keys(nav).slice(1)
       : ["Orders", "Requests", "Suppliers"];
-  main.innerHTML = `<div class="layout"><aside>${brand}<div class="workspace-label">FLEET OPERATIONS</div><nav>${list.map((k) => button(heading(k), "go('" + k + "')", nav[k], page === k ? "active" : "")).join("")}</nav><div class="side-note"><span class="pulse"></span><span><b>Pilot workspace</b><small>Simulated operational data</small></span></div></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="top-date">${icon("calendar-days")} ${dateLabel(today(db))}<span class="top-chip">Pilot demo</span></div><div class="user"><b>${esc(u.name)}</b><small>${u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Fleet <span>·</span> Simulated pilot workspace <span>·</span> For demonstration</footer></article></div>`;
+  main.innerHTML = `<div class="layout"><aside>${brand}<div class="workspace-label">FLEET OPERATIONS</div><nav>${list.map((k) => button(heading(k), "go('" + k + "')", nav[k], page === k ? "active" : "")).join("")}</nav><div class="side-note"><span class="pulse"></span><span><b>Pilot workspace</b><small>Simulated operational data</small></span></div></aside><div class="shade" onclick="$('aside').classList.remove('show')"></div><article><header><button class="menu" onclick="$('aside').classList.toggle('show')" aria-label="Menu">${icon("menu")}</button><div class="top-date">${icon("calendar-days")} <time datetime="${today(db)}">${dateLabel(today(db))}</time><span class="top-chip">Pilot demo</span></div><div class="user"><b>${esc(u.name)}</b><small>${u.role} · ${u.branch}</small></div>${button("", "logout()", "log-out", "exit")}</header><section id="body"></section><footer class="site-footer">Kumari Fleet <span>·</span> Simulated pilot workspace <span>·</span> For demonstration</footer></article></div>`;
   $(".exit").title = "Sign out";
   refreshContent();
 }
@@ -751,7 +751,17 @@ if (sessionStorage.token || sessionStorage.uid != null)
     .then(() => go("Home"))
     .catch(() => login());
 else login();
+function updateHeaderDate() {
+  const label = $(".top-date time");
+  const date = today(db);
+  if (label && label.dateTime !== date) {
+    label.dateTime = date;
+    label.textContent = dateLabel(date);
+  }
+}
+document.addEventListener("visibilitychange", updateHeaderDate);
 setInterval(async () => {
+  updateHeaderDate();
   if (
     u &&
     !modal.open &&

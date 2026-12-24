@@ -8,7 +8,8 @@
 }
 :root {
   --ink: #1e293b;
-  --muted: #64748b;
+  --muted: #475569;
+  color-scheme: light;
   --blue: #003893;
   --navy: #002561;
   --yellow: #ffc72c;
@@ -37,7 +38,7 @@ input,
 select,
 textarea {
   font: inherit;
-  color: inherit;
+  color: var(--ink);
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -249,7 +250,7 @@ select {
 }
 .primary {
   background: var(--yellow);
-  color: var(--white);
+  color: var(--navy);
   border-color: transparent;
 }
 .primary:hover {
@@ -307,6 +308,7 @@ aside .brand svg {
   width: 35px;
 }
 nav button {
+  background: transparent;
   border: none;
   justify-content: start;
   color: #ffffff;
@@ -1120,7 +1122,7 @@ nav button {
   padding: 10px 13px;
   border-radius: 12px;
   margin: 3px 0;
-  color: #e2ebf8;
+  color: var(--white);
   font-size: 13.5px;
 }
 nav button svg {
@@ -1703,4 +1705,22 @@ header .menu:hover {
   .pulse {
     animation: none;
   }
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+select option {
+  color: var(--ink);
+  background: var(--white);
+}
+.role small, .record small, .live small, .count span {
+  color: var(--muted);
+  font-weight: 650;
+}
+.top-date time { white-space: nowrap; }
+@media (max-width: 420px) {
+  header { gap: 6px; padding-inline: 9px; }
+  .user { min-width: 0; }
 }
